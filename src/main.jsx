@@ -1,8 +1,9 @@
+import CateringPage from './CateringPage'
 import Tracking from './Tracking'
 import Checkout from './Checkout'
 import {useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ShoppingBag, ArrowDownRight, Plus, Minus, X, ArrowUp, Copy, Menu} from 'lucide-react'
+import {ShoppingBag, ArrowDownRight, Plus, Minus, X, ArrowUp, Menu} from 'lucide-react'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource-variable/dm-sans'
 import './style.css'
@@ -13,43 +14,18 @@ const isTrack=location.pathname.replace(/\/$/,'')==='/track'
 const isCheckout=location.pathname.replace(/\/$/,'')==='/checkout'
 const isMenu=location.pathname.replace(/\/$/,'')==='/menu'
 
-const links = <><a href="/#bestsellers">Bestsellers</a><a href="/menu">Our menu</a><a href="/#catering">Catering</a><a href="/track">Track order</a></>
+const links = <><a href="/#bestsellers">Bestsellers</a><a href="/menu">Our menu</a><a href="/catering">Catering</a><a href="/track">Track order</a></>
 const logo = <a href="/" className="brand"><img src="/clutch-kitchen.png" width="668" height="166" alt="Clutch Kitchen"/></a>
 
 function Catering(){
-  const form=useRef(null)
-  const [status,setStatus]=useState('')
-  async function copy(event){
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const message = ['Hello Clutch Kitchen, could I get a catering quote?',
-      ...Array.from(data, ([key,value])=>key+': '+value)].join('\n')
-    try {
-      await navigator.clipboard.writeText(message)
-      setStatus('Copied. Paste this into your chat with Clutch Kitchen. Nothing has been sent yet.')
-    } catch { setStatus(message) }
-  }
   return <section id="catering">
     <img loading="lazy" src="/33.jpg" alt="Golden puff-puff served in a sharing basket"/>
     <div className="event">
       <div className="label">✦　CATERING</div>
       <h2>FEED THE<br/>WHOLE CREW.</h2>
       <p>Birthday parties, office lunches or a get-together at home? Plan a spread of wraps, toasties and puff-puff for your guests.</p>
-      <button className="cta" onClick={()=>form.current.showModal()}>Plan your event <ArrowDownRight/></button>
+      <a className="cta" href="/catering">Plan your event <ArrowDownRight/></a>
     </div>
-    <dialog ref={form} aria-label="Catering enquiry">
-      <button className="float-right" aria-label="Close" onClick={()=>form.current.close()}><X/></button>
-      <h3>Catering enquiry</h3>
-      <p>Prepare a message to share with the kitchen. This doesn't reserve a date.</p>
-      <form onSubmit={copy} onChange={()=>setStatus('')}>
-        <label>Event date<input type="date" name="Date" required/></label>
-        <label>Number of guests<input type="number" name="Guests" min="1" required/></label>
-        <label>Event location<input name="Location" required/></label>
-        <label>What would you like to serve?<textarea name="Menu" required/></label>
-        <button><Copy size={18}/> Copy enquiry</button>
-        <div role="status" className="whitespace-pre-line">{status}</div>
-      </form>
-    </dialog>
   </section>
 }
 
@@ -82,7 +58,7 @@ function App(){
       <button className="toggle" aria-label="Navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
-    {isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
+    {/^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
       <section className="hero">
         <div>
           <div className="label">✦　CLUTCH KITCHEN SPECIALS</div><h1>BIG BITES.<br/><span>NO DULLING.</span></h1>
@@ -117,7 +93,7 @@ function App(){
       <div className="foot">
         <div>{logo}<p>Shawarma, toasties and small chops for one or a crowd.</p></div>
         <div><b>EXPLORE</b>{links}</div>
-        <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="/#catering">Plan an event</a></div>
+        <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="/catering">Plan an event</a></div>
       </div>
       <div className="base">© {new Date().getFullYear()} Clutch Kitchen<a href="#top">Back to top <ArrowUp size={16}/></a></div>
     </footer>
