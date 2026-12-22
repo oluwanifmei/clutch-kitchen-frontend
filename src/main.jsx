@@ -5,16 +5,12 @@ import '@fontsource/anton/latin-400.css'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 
-const menu=[
-  ['Chicken shawarma',3500,'Grilled chicken, crunchy slaw and garlic sauce'],
-  ['Double beef shawarma',4500,'Peppered beef, two sausages and house sauce'],
-  ['Egg & cheese toast',2200,'Golden toast, folded eggs and melted cheese'],
-  ['Puff-puff',1200,'Six warm bites with a dusting of sugar']
-]
-const money = n => '₦'+n.toLocaleString('en-NG')
+import MenuPage,{items,line,money} from './MenuPage'
+const menu=items.map(item=>[item.name,item.price,item.desc])
+const isMenu=location.pathname.replace(/\/$/,'')==='/menu'
 
-const links = <><a href="#bestsellers">Bestsellers</a><a href="#menu">Our menu</a><a href="#catering">Catering</a></>
-const logo = <a href="#top" className="brand"><img src="/clutch-kitchen.png" width="668" height="166" alt="Clutch Kitchen"/></a>
+const links = <><a href="/#bestsellers">Bestsellers</a><a href="/menu">Our menu</a><a href="/#catering">Catering</a></>
+const logo = <a href="/" className="brand"><img src="/clutch-kitchen.png" width="668" height="166" alt="Clutch Kitchen"/></a>
 
 function Catering(){
   const form=useRef(null)
@@ -56,14 +52,20 @@ function Catering(){
 function App(){
   const [open,setOpen]=useState(false)
   const bag=useRef(null)
-  const [cart,setCart]=useState({})
+  const [cart,setCart]=useState(()=>{
+    try {return JSON.parse(sessionStorage.getItem('ck-bag'))||{}} catch {return {}}
+  })
   const count=Object.values(cart).reduce((a,b)=>a+b,0)
-  const total=menu.reduce((sum,[,price],i)=>sum+price*(cart[i]||0),0)
+  const total=Object.entries(cart).reduce((sum,[key,n])=>sum+line(key).price*n,0)
   function change(i,n){
-    setCart(old=>({...old,[i]:Math.max(0,(old[i]||0)+n)}))
+    if(line(i).available===false && n>0)return
+    const next={...cart,[i]:Math.max(0,(cart[i]||0)+n)}
+    if(!next[i]) delete next[i]
+    setCart(next)
+    try {sessionStorage.setItem('ck-bag',JSON.stringify(next))} catch {}
   }
   function controls(i){
-    const name=menu[i][0]
+    const name=line(i).name
     return <div className="flex items-center gap-3">
       {cart[i]>0 && <><button aria-label={'Remove '+name} onClick={()=>change(i,-1)}><Minus/></button>{cart[i]}</>}
       <button aria-label={'Add '+name} onClick={()=>change(i,1)}><Plus/></button>
@@ -76,12 +78,12 @@ function App(){
       <button className="toggle" aria-label="Navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
-    <main id="top">
+    {isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
       <section className="hero">
         <div>
           <div className="label">✦　CLUTCH KITCHEN SPECIALS</div><h1>BIG BITES.<br/><span>NO DULLING.</span></h1>
           <p>Loaded shawarma, golden toast and sweet little extras. What are you craving today?</p>
-          <a className="cta" href="#menu">View menu <ArrowDownRight/></a>
+          <a className="cta" href="/menu">View menu <ArrowDownRight/></a>
         </div>
         <img className="feature" src="/5.jpg" alt="Two grilled shawarma wraps on a wooden board" fetchPriority="high"/>
       </section>
@@ -106,12 +108,12 @@ function App(){
         </article>)}</div>
       </section>
       <Catering/>
-    </main>
+    </main>}
     <footer>
       <div className="foot">
         <div>{logo}<p>Shawarma, toasties and small chops for one or a crowd.</p></div>
         <div><b>EXPLORE</b>{links}</div>
-        <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="#catering">Plan an event</a></div>
+        <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="/#catering">Plan an event</a></div>
       </div>
       <div className="base">© {new Date().getFullYear()} Clutch Kitchen<a href="#top">Back to top <ArrowUp size={16}/></a></div>
     </footer>
@@ -119,8 +121,8 @@ function App(){
       <div className="flex justify-between items-center"><h2>YOUR BAG</h2>
         <button aria-label="Close" onClick={()=>bag.current.close()}><X/></button></div>
       {!count && <p>Your bag is empty.</p>}
-      {menu.map(([name,price],i)=>cart[i]>0 && <article key={name}>
-        <div>{name}<br/>{money(price*cart[i])}</div>{controls(i)}
+      {Object.keys(cart).map(i=> <article key={name}>
+        <div className="bag-info">{line(i).name}<br/><small>{line(i).details}</small><br/>{money(line(i).price*cart[i])}</div>{controls(i)}
       </article>)}
       <p>Subtotal <b>{money(total)}</b></p>
       <small>Preview only. Ordering is coming soon.</small>
