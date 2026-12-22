@@ -1,0 +1,33 @@
+.tracking .find-order{max-width:540px;margin:44px auto 72px}
+.tracking .find-order p{margin:14px 0}
+.tracking .find-order form{margin-bottom:24px}
+.tracking .find-order input{text-transform:uppercase}
+.tracking .panel a{font-weight:800;color:#015959;text-decoration:underline;text-underline-offset:4px}
+.timeline .now{display:flex;gap:16px;background:#015959;color:white;padding:24px;border-radius:16px;font-size:15px;font-weight:450;line-height:1.45}
+.timeline .now svg{flex:none;color:#f9bc09}
+.timeline .now small,.receipt>small{letter-spacing:.13em;font-weight:850;font-size:12px}
+.timeline .now small{color:#f9bc09}
+.timeline .now h3{margin:5px 0 8px}
+.timeline ol{padding:24px 12px}
+.timeline li{display:flex;gap:16px;align-items:center;color:#57716f;font-weight:650;position:relative}
+.timeline li+li{margin-top:18px}
+.timeline li>div{background:#eef5f2;border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.timeline li:not(:last-child):after{content:"";position:absolute;top:100%;height:18px;width:2px;left:18px;background:#d9e6df}
+.timeline li.done>div,.timeline li.done:after{background:#015959;color:white}
+.timeline li[aria-current]{font-weight:850;color:#003f40}
+.timeline li[aria-current]>div{background:#f9bc09;box-shadow:0 0 0 5px #f9bc092b}
+.receipt .bill:nth-child(2){margin:6px 0}
+.receipt button{padding:9px;border:0}
+.receipt .bank{background:#f1f6f3;padding:12px;border-radius:12px;margin:16px 0 0}
+.receipt [role=status]{font-size:13px}
+@media(max-width:960px){header .links{gap:12px;font-size:14px}}
+@media(max-width:810px){
+.tracking .checkout-head section div{max-width:80%}
+.timeline .now{padding:16px;gap:10px;font-size:14px}
+.timeline .now svg{width:24px}
+.timeline ol{padding:18px 6px}
+.timeline li+li{margin-top:12px}
+.timeline li:not(:last-child):after{height:12px}
+.timeline li{font-size:15px}
+.tracking .checkout-grid{padding-bottom:36px}
+}

@@ -1,3 +1,4 @@
+import Tracking from './Tracking'
 import Checkout from './Checkout'
 import {useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -8,10 +9,11 @@ import './style.css'
 
 import MenuPage,{items,line,money} from './MenuPage'
 const menu=items.map(item=>[item.name,item.price,item.desc])
+const isTrack=location.pathname.replace(/\/$/,'')==='/track'
 const isCheckout=location.pathname.replace(/\/$/,'')==='/checkout'
 const isMenu=location.pathname.replace(/\/$/,'')==='/menu'
 
-const links = <><a href="/#bestsellers">Bestsellers</a><a href="/menu">Our menu</a><a href="/#catering">Catering</a></>
+const links = <><a href="/#bestsellers">Bestsellers</a><a href="/menu">Our menu</a><a href="/#catering">Catering</a><a href="/track">Track order</a></>
 const logo = <a href="/" className="brand"><img src="/clutch-kitchen.png" width="668" height="166" alt="Clutch Kitchen"/></a>
 
 function Catering(){
@@ -80,7 +82,7 @@ function App(){
       <button className="toggle" aria-label="Navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
-    {isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
+    {isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
       <section className="hero">
         <div>
           <div className="label">✦　CLUTCH KITCHEN SPECIALS</div><h1>BIG BITES.<br/><span>NO DULLING.</span></h1>

@@ -1,5 +1,6 @@
+import {startPreview} from './Tracking'
 import {useEffect,useState} from 'react'
-import {Bike,Store,Landmark,ArrowRight,ArrowLeft,ShoppingBag,Check} from 'lucide-react'
+import {Bike,Store,Landmark,ArrowRight,ArrowLeft,ShoppingBag} from 'lucide-react'
 import {line,money} from './MenuPage'
 import './checkout.css'
 
@@ -9,7 +10,7 @@ export default function Checkout({cart,total,edit}){
   const [delivery,setDelivery]=useState(true)
   const [zone,setZone]=useState('')
   const [review,setReview]=useState(null)
-  const [reported,setReported]=useState(false)
+  const [failed,setFailed]=useState(false)
   useEffect(()=>setReview(null),[cart])
   const fee=delivery?fees[zone]:0
   const amount=fee===undefined?'—':money(total+fee)
@@ -17,7 +18,7 @@ export default function Checkout({cart,total,edit}){
     event.preventDefault()
     const data=Object.fromEntries(new FormData(event.currentTarget))
     setReview({...data,reference:'DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase()})
-    setReported(false)
+    setFailed(false)
     window.scrollTo(0,0)
   }
   if(!Object.keys(cart).length)return <main id="top" className="checkout"><section className="empty">
@@ -64,8 +65,11 @@ export default function Checkout({cart,total,edit}){
         <div className="bill">Account number<b>•••• ••• •••</b></div>
         <div className="bill">Reference<b>{review.reference}</b></div>
         <p><b>{review.customer}</b> · {review.phone}<br/>{delivery?zone+' · '+review.address:'Kitchen pickup'}<br/>{review.notes}</p>
-        {reported?<p role="status"><Check/> Demo complete. A live payment would await verification by the kitchen. No order was submitted.</p>:
-        <button className="cta" onClick={()=>setReported(true)}>Simulate “I have paid”</button>}
+        <button className="cta" onClick={()=>{
+          try {startPreview(review.reference,cart,delivery,zone,fee)}
+          catch {setFailed(true)}
+        }}>Simulate “I have paid”</button>
+        {failed&&<p role="alert">Unable to save this preview. Enable site storage to try again.</p>}
         <button className="back" onClick={()=>setReview(null)}>Edit checkout details</button>
       </div>}
       <aside className="panel">
