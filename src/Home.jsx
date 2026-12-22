@@ -1,4 +1,5 @@
-import {ArrowRight, ArrowUpRight, Utensils, ShoppingBag, Wallet, Bike, ChefHat} from 'lucide-react'
+import {useState} from 'react'
+import {ArrowRight, ArrowUpRight, Utensils, ShoppingBag, Wallet, Bike, ChefHat,Shuffle} from 'lucide-react'
 import {items,money} from './MenuPage'
 import {About} from './Pages'
 import {config} from './store'
@@ -18,6 +19,33 @@ function Seal(){
   </svg>
 }
 
+function Spotlight({available,controls}){
+  const [pick,setPick]=useState(null)
+  const dish=available.find(p=>p.id===pick)
+  const others=available.filter(p=>p.id!==pick)
+  function surprise(){
+    setPick(others[Math.floor(Math.random()*others.length)].id)
+  }
+  return <div className="ck-spotlight">
+    <div className="hero-plate">
+      <img key={dish?.id??'hero'} src={dish?.image||'/5.jpg'} alt={dish?.name||'Two grilled shawarma wraps on a wooden board'} fetchPriority="high"/>
+      <Seal/>
+      <svg className="ck-glints" viewBox="0 0 82 78" aria-hidden="true">
+        <path d="M36 5Q37 34 59 36Q37 38 36 67Q34 38 13 36Q34 34 36 5Z"/>
+        <path d="M66 40Q67 56 80 57Q67 58 66 74Q65 58 53 57Q65 56 66 40Z"/>
+        <path d="M9 1Q10 11 18 12Q10 13 9 23Q8 13 0 12Q8 11 9 1Z"/>
+      </svg>
+      {others.length>0&&<button className="ck-shuffle" onClick={surprise}><Shuffle size={17}/> Surprise me</button>}
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      {dish&&<div className="ck-pick" key={dish.id}>
+        <div><h3>{dish.name}</h3><b>{money(dish.price)}</b></div>
+        {controls(dish.i)}
+      </div>}
+    </div>
+  </div>
+}
+
 export default function Home({controls}){
   const available=items.map((p,i)=>({...p,i})).filter(p=>p.available)
   const hits=available.filter(p=>p.featured).slice(0,2)
@@ -33,11 +61,13 @@ export default function Home({controls}){
       <div className="ck-hero-inner">
         <div className="hero-copy">
           <div className="eyebrow">Shawarma · Toast · Small chops</div>
-          <h1>BIG BITES.<br/><span>NO DULLING.</span></h1>
-          <p>Grilled shawarma, golden toasties and warm puff-puff. Pick up a bite or let us bring it to you.</p>
+          <h1>BIG BITES.<br/><span>NO DULLING.<svg className="ck-stroke" viewBox="0 0 350 22" aria-hidden="true">
+            <path pathLength="1" d="M4 17 Q126 -2 345 9 Q243 6 185 16"/>
+          </svg></span></h1>
+          <p>Grilled shawarma, spicy Indomie, golden toasties and warm puff-puff. Pick up a bite or let us bring it to you.</p>
           <div className="hero-links"><a className="cta" href="/menu">Order now <ArrowRight size={19}/></a><a href="/catering">Book catering <ArrowUpRight size={17}/></a></div>
         </div>
-        <div className="hero-plate"><img src="/5.jpg" alt="Two grilled shawarma wraps on a wooden board" fetchPriority="high"/><Seal/></div>
+        <Spotlight available={available} controls={controls}/>
       </div>
     </section>
     {hits.length>0&&<section id="bestsellers">
@@ -57,6 +87,14 @@ export default function Home({controls}){
         {controls(p.i)}
       </article>)}</div>
       <small>{config.online?'Prices in naira':'Prices may be out of date'} · Photos for illustration</small>
+    </section>
+    <section className="noodle-feature">
+      <img src="/indomie.jpg" alt="Indomie with a fried egg" loading="lazy"/>
+      <div><div className="eyebrow">Spicy Indomie</div>
+        <h2>Turn up <em>the heat.</em></h2>
+        <p>Two packs of spicy Indomie with an egg. Pick your heat level and make it yours.</p>
+        <a href="/menu#indomie" className="cta">Explore Indomie <ArrowRight size={18}/></a>
+      </div>
     </section>
     <div className="ck-process"><section>
       <h2>How it <em>works</em></h2>

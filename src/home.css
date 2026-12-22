@@ -118,3 +118,50 @@ body:has(.home-page) footer .foot{gap:36px}
 @keyframes ck-rise{from{opacity:0;translate:0 22px}}
 @keyframes ck-arch{from{opacity:0;scale:.94;translate:0 24px}}
 @keyframes ck-stamp{0%{opacity:0;scale:1.6;rotate:-40deg}65%{opacity:1;scale:.91;rotate:5deg}100%{scale:1;rotate:0deg}}
+
+/* Hand-drawn hero accents and the customer-controlled dish picker */
+.home-page .hero{overflow:clip}
+.home-page h1 span{position:relative;display:inline-block;padding-bottom:.14em}
+.ck-stroke{position:absolute;width:88%;bottom:0;left:8%;fill:none;stroke:#ffce52;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ck-spotlight{min-width:0}
+.ck-glints{position:absolute;width:15%;right:1%;top:4%;fill:#ffcf49;pointer-events:none}
+.ck-glints path{transform-origin:center;transform-box:fill-box}
+.home-page .ck-shuffle{position:absolute;bottom:15px;right:15px;color:#003f40;background:#fffdf6;border:1px solid #fff9;padding:12px 17px;font-size:14px;box-shadow:0 4px 20px #00242633;min-height:44px}
+.home-page .ck-shuffle:hover{background:#ffce52}
+.ck-spotlight button:focus-visible{outline:3px solid white;outline-offset:4px}
+.ck-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:25px auto 0;overflow-wrap:anywhere}
+.ck-pick h3{margin:0;line-height:1.2}
+.ck-pick b{color:#ffcf49}
+.ck-pick button{background:#f9bc09;color:#003f40;padding:10px;border:0}
+.ck-pick button:hover{background:#fffdf6}
+.ck-pick>div:last-child{flex-shrink:0}
+.home-page .hero-plate:after{content:'';position:absolute;inset:-21px;border:1px solid #ffdc7826;border-radius:52% 52% 16px 16px/58% 58% 16px 16px;mask-image:linear-gradient(black,transparent 85%);pointer-events:none}
+@media(max-width:760px){
+.ck-pick{width:90%;max-width:420px}
+.ck-pick h3{font-size:17px}
+.home-page .ck-shuffle{font-size:13px;gap:7px;padding:10px 12px;bottom:9px;right:9px}
+.home-page .hero-plate:after{inset:-14px}
+}
+@media(prefers-reduced-motion:no-preference){
+.ck-stroke path{stroke-dasharray:1;animation:ck-ink .85s .65s ease-in-out backwards}
+.ck-glints path{animation:ck-shine 1.6s .75s ease-in-out 2 backwards}
+.ck-glints path:nth-child(2){animation-delay:1s}
+.ck-glints path:nth-child(3){animation-delay:1.2s}
+.home-page .hero-plate img{animation:ck-focus .48s ease-out}
+.ck-pick{animation:ck-rise .4s ease-out}
+.ck-pick button:active,.home-page article button:active{scale:.9}
+.ck-shuffle svg{transition:rotate .45s}
+.ck-shuffle:hover svg{rotate:180deg}
+.ck-favourites article:hover h3{color:#007570}
+@supports(animation-timeline:view()){
+.ck-process li svg{animation:ck-icon linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+}
+}
+@keyframes ck-ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ck-shine{0%,100%{scale:1}50%{scale:.68;rotate:12deg;opacity:.62}}
+@keyframes ck-focus{from{opacity:.4;filter:blur(3px)}}
+@keyframes ck-icon{from{transform:translateY(7px) rotate(-12deg)}}
+@media(prefers-reduced-motion:reduce){
+.home-page *{transition:none!important}
+.home-page button:hover,.home-page .cta:hover{transform:none}
+}

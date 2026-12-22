@@ -38,7 +38,16 @@ function Customize({index,add,close}){
         <div className="choices">{item.choices.map((label,i)=>
           <button key={label} aria-pressed={choice===i} onClick={()=>choose(i)}>{label}</button>)}</div>
       </fieldset>}
-      {Object.keys(item.extras).length>0&&<fieldset><legend>Extra toppings</legend>
+      {item.portions?.map(({label,base,options})=>{
+        const value=extras.find(x=>options.includes(x))||''
+        return <label className="portion" key={label}>{label}
+          <select value={value} onChange={e=>setExtras([...extras.filter(x=>!options.includes(x)),e.target.value].filter(Boolean).sort())}>
+            <option value="">{base} included</option>
+            {options.map((x,i)=><option key={x} value={x}>{base+i+1} total (+{money(item.extras[x])})</option>)}
+          </select>
+        </label>
+      })}
+      {!item.portions&&Object.keys(item.extras).length>0&&<fieldset><legend>Extra toppings</legend>
         {Object.entries(item.extras).map(([name,price])=>
           <label key={name}><input type="checkbox" checked={extras.includes(name)}
             onChange={e=>setExtras(e.target.checked?[...extras,name].sort():extras.filter(x=>x!==name))}/>
@@ -55,13 +64,14 @@ function Customize({index,add,close}){
 }
 
 export default function MenuPage({add,showBag}){
-  const [filter,setFilter]=useState('All')
+  const [filter,setFilter]=useState(()=>location.hash==='#indomie'?'Indomie':'All')
   const [selected,select]=useState(null)
   const modal=useRef(null)
   useEffect(()=>{
     if(selected!==null&&!items[selected]?.available)modal.current.close()
     if(filter!=='All'&&!items.some(i=>i.available&&i.category===filter))setFilter('All')
   })
+  const categories=[...new Set(items.filter(i=>i.available!==false).map(i=>i.category))]
   return <main id="top" className="catalog">
     <div className="menu-intro"><section>
       <div className="menu-kicker">Clutch Kitchen</div>
@@ -70,8 +80,8 @@ export default function MenuPage({add,showBag}){
     </section></div>
     <section className="selection">
       <div className="choices" aria-label="Categories" role="group">
-        {['All',...new Set(items.filter(i=>i.available!==false).map(item=>item.category))].map(name=>
-          <button key={name} aria-pressed={name===filter} onClick={()=>setFilter(name)}>{name}</button>)}
+        {['All',...categories].map(name=>
+          <button key={name} aria-pressed={name===filter} onClick={()=>{setFilter(name);history.replaceState(null,'',name==='Indomie'?'#indomie':location.pathname)}}>{name}</button>)}
       </div>
       <p className="menu-count" role="status">Available today · {items.filter(item=>item.available!==false&&(filter==='All'||item.category===filter)).length} {filter==='All'?'on the menu':'in '+filter}</p>
       <div className="dishes" key={filter}>

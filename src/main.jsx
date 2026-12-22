@@ -1,3 +1,4 @@
+import AboutPage from './AboutPage'
 import Home from './Home'
 import {Architecture,PaymentResult} from './Pages'
 import {config,loadStore,watchStore} from './store'
@@ -21,7 +22,7 @@ const isTrack=location.pathname.replace(/\/$/,'')==='/track'
 const isCheckout=location.pathname.replace(/\/$/,'')==='/checkout'
 const isMenu=location.pathname.replace(/\/$/,'')==='/menu'
 
-const links = <><a href="/">Home</a><a href="/menu">Our menu</a><a href="/catering">Catering</a><a href="/track">Track order</a><a href="/#about">About & contact</a></>
+const links = <><a href="/">Home</a><a href="/menu">Our menu</a><a href="/catering">Catering</a><a href="/track">Track order</a><a href="/about">About & contact</a></>
 const logo = <a href="/" className="brand"><img src="/clutch-kitchen.png" width="668" height="166" alt="Clutch Kitchen"/></a>
 
 function App(){
@@ -75,10 +76,10 @@ function App(){
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
     {!config.online&&!architecture&&<div className="sync-note" role="status">Store updates unavailable. Retrying automatically.</div>}
-    {architecture?<Architecture/>:isTrack&&payment?<PaymentResult reference={payment}/>: /^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<Home controls={controls}/> }
+    {/^\/about\/?$/.test(location.pathname)?<AboutPage/>:architecture?<Architecture/>:isTrack&&payment?<PaymentResult reference={payment}/>: /^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<Home controls={controls}/> }
     <footer>
       <div className="foot">
-        <div>{logo}<p>Shawarma, toasties and small chops for one or a crowd.</p></div>
+        <div>{logo}<p>Shawarma, Indomie, spaghetti, toasties and small chops for one or a crowd.</p></div>
         <div><b>EXPLORE</b>{links}</div>
         <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="/catering">Plan an event</a><a href="#privacy">Privacy</a></div>
       </div>

@@ -171,8 +171,8 @@ export default function Admin(){
       {page===7&&<div className="box business" onChange={()=>setNotice('')}><h2>Public business information</h2>
         <p>Saved details appear in About &amp; contact on the homepage. Leave a field blank to hide it.</p>
         <form onSubmit={e=>{e.preventDefault();setError('');save('profile',Object.fromEntries(new FormData(e.currentTarget)))}}>
-          {Object.entries({story:'Kitchen story',location:'Pickup location',opening_hours:'Opening hours',service_areas:'Delivery areas',public_phone:'Public phone',public_whatsapp:'Public WhatsApp number'}).map(([k,title])=>
-            <label key={k}>{title}{k==='story'?<textarea maxLength={600} name={k} defaultValue={db.profile[k]}/>:<input maxLength={600} name={k} defaultValue={db.profile[k]} {...(k.startsWith('public')?{type:'tel',placeholder:'+234…',title:'10 to 15 digits, no spaces'}:{})}/>}</label>)}
+          {Object.entries({story:'Kitchen story',location:'Pickup location',opening_hours:'Opening hours',service_areas:'Delivery areas',public_email:'Public email',public_phone:'Public phone',public_whatsapp:'Public WhatsApp number'}).map(([k,title])=>
+            <label key={k}>{title}{k==='story'?<textarea maxLength={600} name={k} defaultValue={db.profile[k]}/>:<input maxLength={600} name={k} defaultValue={db.profile[k]} {...(k==='public_email'?{type:'email'}:k.startsWith('public')?{type:'tel',placeholder:'+234…',title:'10 to 15 digits, no spaces'}:{})}/>}</label>)}
           <button disabled={busy}>Save public details</button>
           <div role="status">{error||notice}</div>
         </form>
@@ -246,7 +246,7 @@ function Editor({type,row:o,save}){
         <label>Category<input name="category" required pattern=".*\S.*" defaultValue={o.category}/></label>
         <label>Price (₦)<input name="price" type="number" min="1" required defaultValue={o.price}/></label>
         <label>Description<textarea name="desc" defaultValue={o.desc}/></label>
-        <label>Sample photo<select name="image" defaultValue={o.image}>{items.map(i=><option key={i.image} value={i.image}>{i.name}</option>)}</select></label>
+        <label>Sample photo<select name="image" defaultValue={o.image}>{[...new Map([...items.filter(Boolean).map(i=>[i.image,i.name]),["/indomie.jpg","Spicy Indomie"],["/stir-fry.jpg","Stir-fried spaghetti"]])].map(([image,name])=><option key={image} value={image}>{name}</option>)}</select></label>
         <label className="check"><input type="checkbox" name="available" defaultChecked={o.available}/> Available</label>
       </>:<>
         <div>{o.buyer} · {o.name}</div><div>{o.date} · {o.venue} · {o.guests} guests · {o.phone}</div><div>{o.request}</div>
