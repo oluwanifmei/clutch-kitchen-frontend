@@ -91,3 +91,9 @@
 .admin-login [role=alert]{color:#873319}
 .admin .record{overflow-wrap:anywhere}
 @media(min-width:851px){.admin .record{grid-template-columns:minmax(96px,1fr) 2fr 140px 90px 16px}}
+.owner-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin .password-action{background:#f9bc09;color:#003f40;border-color:transparent}
+.admin [role=alert]{color:#993219}
+.admin .owner-controls dialog{max-width:min(92vw,460px)}
+.admin .owner-controls input{font-size:16px}
+@media(max-width:700px){.admin .ad-top{align-items:flex-start;flex-direction:column}.owner-controls>button{padding:10px 14px;font-size:13px}}

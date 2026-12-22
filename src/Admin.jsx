@@ -15,6 +15,46 @@ const date=offset=>{
 const sum=list=>list.reduce((n,o)=>n+o.amount,0)
 const paid=o=>o.step>0&&o.step<5
 
+function PasswordSettings({request}){
+  const dialog=useRef(null)
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  async function change(e){
+    e.preventDefault()
+    const values=Object.fromEntries(new FormData(e.currentTarget))
+    if(values.password!==values.confirm)return setError('The new passwords do not match.')
+    if(values.password===values.current)return setError('Choose a different password.')
+    if(!values.password.trim()||Array.from(values.password).length<15||new TextEncoder().encode(values.password).length>72)
+      return setError('Use at least 15 characters and no more than 72 bytes.')
+    setBusy(true)
+    try{
+      await request('password',values)
+      location.replace('/admin?changed=1')
+    }catch(e){
+      if(e.message==='401')return location.replace('/admin')
+      setError(e.message==='403'?'The current password is incorrect.':e.message==='429'?'Too many attempts. Try again in 15 minutes.':'Unable to change password. Please try again.')
+      setBusy(false)
+    }
+  }
+  return <>
+    <button className="password-action" onClick={()=>dialog.current.showModal()}>Change password</button>
+    <dialog ref={dialog} aria-label="Change password" onCancel={e=>{if(busy)e.preventDefault()}}
+      onClose={()=>{dialog.current.querySelector('form').reset();setError('')}}>
+      <h2>Change password</h2>
+      <form onSubmit={change}>
+        <label>Current password<input required type="password" name="current" autoComplete="current-password"/></label>
+        <label>New password<input required type="password" name="password" autoComplete="new-password"/></label>
+        <small>Use at least 15 characters, up to 72 bytes.</small>
+        <label>Confirm new password<input required type="password" name="confirm" autoComplete="new-password"/></label>
+        <small>Saving signs you out on all devices. Keep your new password in a password manager.</small>
+        {error&&<div role="alert">{error}</div>}
+        <div className="ad-line"><button type="button" disabled={busy} className="plain" onClick={()=>dialog.current.close()}>Cancel</button>
+        <button disabled={busy}>{busy?'Saving…':'Save password'}</button></div>
+      </form>
+    </dialog>
+  </>
+}
+
 export default function Admin(){
   const [db,setDB]=useState(null)
   const [token,setToken]=useState('')
@@ -53,6 +93,7 @@ export default function Admin(){
   if(!db)return <main className="admin-login"><form onSubmit={login}>
     <a href="/"><img src="/clutch-kitchen.png" alt="Clutch Kitchen"/></a>
     <small>OWNER ACCESS</small><h2>Kitchen sign in</h2>
+    {location.search==='?changed=1'&&<div role="status">Password changed. Sign in with your new password.</div>}
     <label>Email<input required name="email" type="email" autoComplete="username"/></label>
     <label>Password<input required name="password" type="password" autoComplete="current-password"/></label>
     {error&&<div role="alert">{error}</div>}
@@ -99,7 +140,7 @@ export default function Admin(){
       <a href="/" className="store"><Store size={17}/> View storefront <ArrowUpRight size={16}/></a>
     </aside>
     <main>
-      <div className="ad-top"><div><small>CLUTCH KITCHEN / ADMIN</small><h1>{tabs[page]}</h1></div><button onClick={()=>location.reload()}>Sign out</button></div>
+      <div className="ad-top"><div><small>CLUTCH KITCHEN / ADMIN</small><h1>{tabs[page]}</h1></div><div className="owner-controls"><PasswordSettings request={request}/><button onClick={()=>location.replace('/admin')}>Sign out</button></div></div>
       <div className="ad-note">Paystack test orders · Updates every 15 seconds · Menu changes affect the storefront.</div>
       {(page===0||page===5)&&<>
         <div className="metrics">
