@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {useState,useRef} from 'react'
+import {Store,ChevronDown,ZoomIn,X} from 'lucide-react'
 import {ArrowRight, ArrowUpRight, Utensils, ShoppingBag, Wallet, Bike, ChefHat,Shuffle} from 'lucide-react'
 import {items,money} from './MenuPage'
 import {About} from './Pages'
@@ -29,6 +30,11 @@ function Spotlight({available,controls}){
   return <div className="ck-spotlight">
     <div className="hero-plate">
       <img key={dish?.id??'hero'} src={dish?.image||'/5.jpg'} alt={dish?.name||'Two grilled shawarma wraps on a wooden board'} fetchPriority="high"/>
+      {!dish&&<svg className="ck-steam" aria-hidden="true" viewBox="0 0 100 70">
+        <path d="M25 65C45 40 4 39 25 15"/>
+        <path d="M49 61C72 38 29 27 53 3"/>
+        <path d="M76 68C93 48 58 42 78 22"/>
+      </svg>}
       <Seal/>
       <svg className="ck-glints" viewBox="0 0 82 78" aria-hidden="true">
         <path d="M36 5Q37 34 59 36Q37 38 36 67Q34 38 13 36Q34 34 36 5Z"/>
@@ -44,6 +50,41 @@ function Spotlight({available,controls}){
       </div>}
     </div>
   </div>
+}
+
+function Services(){
+  const [active,setActive]=useState(null)
+  const info=config.profile
+  const entries=[
+    [Store,'Pickup',info.location],
+    [Bike,'Delivery',info.service_areas]
+  ].filter(([, ,value])=>value)
+  const selected=entries.find(([,name])=>name===active)
+  return <div className="ck-services"><section aria-label="Kitchen services">
+    <div className="ck-services-row">
+      {entries.map(([Icon,name])=><button key={name} aria-controls="service-info" aria-expanded={active===name}
+        onClick={()=>setActive(active===name?null:name)}><Icon/>{name}<ChevronDown size={16}/></button>)}
+      <a href="/catering"><Utensils/>Catering<ArrowUpRight size={16}/></a>
+    </div>
+    <div id="service-info" aria-live="polite">{selected&&<div key={active}>
+      <b>{active==='Pickup'?'Collect from':'We deliver to'}</b> {selected[2]}
+      {active==='Pickup'&&info.opening_hours&&<div>{info.opening_hours}</div>}
+    </div>}</div>
+  </section></div>
+}
+
+function DishPhoto({dish}){
+  const dialog=useRef(null)
+  return <>
+    <button className="ck-photo" aria-label={'View '+dish.name} onClick={()=>dialog.current.showModal()}>
+      <img src={dish.image} alt={dish.name}/><ZoomIn size={19}/>
+    </button>
+    <dialog className="ck-closer" ref={dialog} aria-label={dish.name}>
+      <button aria-label="Close photo" onClick={()=>dialog.current.close()}><X size={20}/></button>
+      <img src={dish.image} alt={dish.name} loading="lazy"/>
+      <div><h3>{dish.name}</h3><strong>{money(dish.price)}</strong></div>
+    </dialog>
+  </>
 }
 
 export default function Home({controls}){
@@ -70,11 +111,12 @@ export default function Home({controls}){
         <Spotlight available={available} controls={controls}/>
       </div>
     </section>
+    <Services/>
     {hits.length>0&&<section id="bestsellers">
       <div className="eyebrow">Kitchen favourites</div>
       <h2>Our <em>bestsellers</em></h2>
       <div className="ck-favourites">{hits.map(p=><article key={p.id}>
-        <img src={p.image} alt={p.name}/>
+        <DishPhoto dish={p}/>
         <div className="dish-caption"><div><h3>{p.name}</h3><p>{p.desc}</p></div>
         <div className="dish-order"><strong>{money(p.price)}</strong>{controls(p.i)}</div></div>
       </article>)}</div>
@@ -88,14 +130,14 @@ export default function Home({controls}){
       </article>)}</div>
       <small>{config.online?'Prices in naira':'Prices may be out of date'} · Photos for illustration</small>
     </section>
-    <section className="noodle-feature">
+    {available.some(p=>p.category==='Indomie')&&<section className="noodle-feature">
       <img src="/indomie.jpg" alt="Indomie with a fried egg" loading="lazy"/>
       <div><div className="eyebrow">Spicy Indomie</div>
         <h2>Turn up <em>the heat.</em></h2>
         <p>Two packs of spicy Indomie with an egg. Pick your heat level and make it yours.</p>
         <a href="/menu#indomie" className="cta">Explore Indomie <ArrowRight size={18}/></a>
       </div>
-    </section>
+    </section>}
     <div className="ck-process"><section>
       <h2>How it <em>works</em></h2>
       <ol>{steps.map(([Icon,name,desc],i)=><li key={name}><div><Icon size={24}/><b>0{i+1}</b></div><h3>{name}</h3><p>{desc}</p></li>)}</ol>

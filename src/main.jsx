@@ -110,13 +110,20 @@ function App(){
 }
 const root=createRoot(document.getElementById('root'))
 async function start(){
+  const splash=document.getElementById('welcome')
+  const intro=splash.classList.contains('intro')
+  const elapsed=intro?performance.now()-Number(splash.dataset.start):0
   if(!architecture && !location.pathname.startsWith('/admin')){
-    root.render(<div className="boot">Opening Clutch Kitchen…</div>)
-    await loadStore(items,packages)
+    await Promise.all([
+      loadStore(items,packages,intro?Math.max(500,Math.ceil(3500-elapsed)):undefined),
+      intro&&new Promise(resolve=>setTimeout(resolve,Math.max(0,2700-elapsed)))
+    ])
   }
   root.render(location.pathname.replace(/\/$/,'')==='/admin'?<Admin/>:<App/>)
-
-
-
+  requestAnimationFrame(()=>{
+    if(!intro)return splash.remove()
+    splash.classList.add('leaving')
+    setTimeout(()=>splash.remove(),310)
+  })
 }
 start()

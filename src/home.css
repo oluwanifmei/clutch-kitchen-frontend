@@ -165,3 +165,44 @@ body:has(.home-page) footer .foot{gap:36px}
 .home-page *{transition:none!important}
 .home-page button:hover,.home-page .cta:hover{transform:none}
 }
+
+/* Service shortcuts and food photography */
+.ck-services{background:#f6f1df;border-bottom:1px solid #e9e0c8}
+.ck-services-row{display:flex;justify-content:center;align-items:center;padding:12px 0}
+.ck-services-row :is(a,button){flex:1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;border:0;border-radius:0;background:none;color:#004747;padding:6px;font-weight:750}
+.ck-services-row :is(a,button)+*{border-left:1px solid #d8cfb5}
+.ck-services-row svg:first-child{color:#00625f}
+.ck-services-row :is(a,button):hover,.ck-services-row [aria-expanded=true]{color:#006d65;transform:none;text-decoration:underline;text-underline-offset:6px;text-decoration-color:#d79c04}
+.ck-services-row [aria-expanded=true] svg:last-child{rotate:180deg}
+#service-info>div{text-align:center;padding:4px 0 22px;line-height:1.6;font-size:16px;font-weight:500}
+#service-info b{font-weight:850;margin-right:5px}
+.ck-steam{position:absolute;width:24%;left:35%;top:4%;fill:none;stroke:#fff9df;stroke-width:3;stroke-linecap:round;filter:blur(3px);pointer-events:none;opacity:.26}
+.home-page article .ck-photo{width:100%;position:relative;overflow:hidden;border-radius:16px;padding:0;background:#004747}
+.ck-photo svg,.ck-closer button{position:absolute;right:14px;top:14px}
+.ck-photo svg{width:40px;height:40px;padding:10px;border-radius:50%;background:#fffdf6ed;color:#003f40}
+.home-page .ck-closer{padding:0;width:min(92vw,660px);color:#003f40}
+.home-page .ck-closer img{width:100%;height:auto;max-height:65dvh;aspect-ratio:auto;object-fit:contain;background:#003f40;border-radius:0;scale:1}
+.ck-closer>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:22px}
+.home-page .ck-closer button{z-index:1}
+@media(max-width:600px){
+.home-page .ck-services section{width:98%}
+.ck-services-row{padding:7px 0}
+.ck-services-row :is(a,button){flex-direction:column;gap:4px;font-size:13px}
+.ck-services-row svg:first-child{width:20px;height:20px}
+.ck-services-row svg:last-child{display:none}
+#service-info>div{font-size:14px;padding:4px 16px 16px}
+}
+@media(prefers-reduced-motion:no-preference){
+.ck-steam path{animation:ck-warm 2.6s ease-in-out 1 both}
+.ck-steam path:nth-child(2){animation-delay:.55s}
+.ck-steam path:nth-child(3){animation-delay:1.15s}
+.ck-steam:has(~ .ck-shuffle:hover) path{animation-name:none}
+.ck-services-row svg,.ck-photo svg{transition:rotate .3s,translate .3s,background .3s}
+.ck-services-row :is(button,a):hover svg:first-child{translate:0 -3px}
+.home-page .ck-photo:is(:hover,:focus-visible) img{scale:1.065}
+.ck-photo:is(:hover,:focus-visible) svg{background:#ffce52;rotate:-10deg}
+.ck-closer[open],#service-info>div{animation:ck-detail .32s ease-out}
+}
+@keyframes ck-warm{0%{opacity:0;transform:translateY(9px)}45%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+@keyframes ck-detail{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.ck-steam{display:none}}

@@ -19,14 +19,14 @@ export function watchStore(update){
     channel?.removeEventListener('message',refresh)
   }
 }
-export async function loadStore(items,packages){
+export async function loadStore(items,packages,timeout){
   if(loading)return loading
-  loading=refresh(items,packages).finally(()=>{loading=null})
+  loading=refresh(items,packages,timeout).finally(()=>{loading=null})
   return loading
 }
-async function refresh(items,packages){
+async function refresh(items,packages,timeout=10000){
   let data
-  try{ data=await api('storefront',{cache:'no-store'}) }
+  try{ data=await api('storefront',{cache:'no-store',signal:AbortSignal.timeout(timeout)}) }
   catch{
     const changed=config.online
     config.online=false
