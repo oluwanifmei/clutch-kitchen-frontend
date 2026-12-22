@@ -1,0 +1,36 @@
+@import "tailwindcss";
+body{background:#fff8f0;color:#191919;font:600 16px "DM Sans Variable",sans-serif}
+header{border-bottom:2px solid}
+nav,section{width:min(89%,1220px);margin:auto}
+nav,.brand,button,.cta,article,.hero{display:flex;align-items:center;gap:10px}
+nav,.hero,article{justify-content:space-between}
+nav{height:86px}
+.brand,h1,h2,.strip{font-family:Anton,sans-serif;font-weight:400}
+.brand{font-size:clamp(18px,3vw,29px);letter-spacing:-.03em;gap:4px}
+button,.cta{border:2px solid #191919;background:#191919;color:white;border-radius:50px;padding:10px 19px;cursor:pointer;transition:.2s}
+button:hover,.cta:hover{background:#ffb800;color:#191919;transform:translateY(-3px)}
+.hero{padding:5vw 0}
+h1{font-size:min(10vw,137px);line-height:1.04;letter-spacing:-.035em}
+span{color:#f4511e}
+p{font-size:clamp(16px,1.5vw,20px);max-width:425px;margin:24px 0;line-height:1.5;font-weight:500}
+.cta{background:#f4511e;color:#191919;width:fit-content;padding:16px 26px;box-shadow:4px 5px #191919;font-weight:850}
+figure{width:46%;position:relative}
+figure:before{content:"";position:absolute;inset:4%;border-radius:50%;background:#ffb800;z-index:-1}
+.strip{background:#191919;color:#ffb800;white-space:nowrap;overflow:hidden;font-size:25px;padding:14px 0;letter-spacing:.05em}
+#menu{padding:60px 0}
+h2{font-size:clamp(40px,5vw,74px)}
+#menu p{margin-top:0}
+article{border-top:2px solid;padding:24px 0;flex-wrap:wrap}
+article>div:first-child{flex:1}
+h3{font-size:clamp(19px,2vw,30px);font-weight:800}
+small{font-size:15px;font-weight:500}
+article button,dialog button{padding:8px;background:#ffb800;color:#191919}
+dialog{margin:auto;background:#fff8f0;width:min(94%,510px);padding:24px;border:3px solid;border-radius:22px}
+dialog::backdrop{background:#191919aa}
+@media(max-width:760px){
+nav{height:72px}nav button{padding:9px 12px;font-size:14px}
+.hero{flex-direction:column;padding:42px 0 20px;text-align:center}
+h1{font-size:18vw}figure{width:min(78%,340px)}.cta{margin:auto}
+p{margin:18px auto}.strip{font-size:19px}
+#menu article>div:first-child{flex-basis:100%}
+}
