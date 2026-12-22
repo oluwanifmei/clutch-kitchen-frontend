@@ -1,3 +1,4 @@
+import Checkout from './Checkout'
 import {useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ShoppingBag, ArrowDownRight, Plus, Minus, X, ArrowUp, Copy, Menu} from 'lucide-react'
@@ -7,6 +8,7 @@ import './style.css'
 
 import MenuPage,{items,line,money} from './MenuPage'
 const menu=items.map(item=>[item.name,item.price,item.desc])
+const isCheckout=location.pathname.replace(/\/$/,'')==='/checkout'
 const isMenu=location.pathname.replace(/\/$/,'')==='/menu'
 
 const links = <><a href="/#bestsellers">Bestsellers</a><a href="/menu">Our menu</a><a href="/#catering">Catering</a></>
@@ -78,7 +80,7 @@ function App(){
       <button className="toggle" aria-label="Navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
-    {isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
+    {isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
       <section className="hero">
         <div>
           <div className="label">✦　CLUTCH KITCHEN SPECIALS</div><h1>BIG BITES.<br/><span>NO DULLING.</span></h1>
@@ -121,12 +123,13 @@ function App(){
       <div className="flex justify-between items-center"><h2>YOUR BAG</h2>
         <button aria-label="Close" onClick={()=>bag.current.close()}><X/></button></div>
       {!count && <p>Your bag is empty.</p>}
-      {Object.keys(cart).map(i=> <article key={name}>
+      {Object.keys(cart).map(i=> <article key={i}>
         <div className="bag-info">{line(i).name}<br/><small>{line(i).details}</small><br/>{money(line(i).price*cart[i])}</div>{controls(i)}
       </article>)}
       <p>Subtotal <b>{money(total)}</b></p>
-      <small>Preview only. Ordering is coming soon.</small>
+      {count>0&&(isCheckout?<button className="cta" onClick={()=>bag.current.close()}>Continue checkout</button>:<a className="cta" href="/checkout">Checkout <ArrowDownRight/></a>)}
     </dialog>
   </>
 }
 createRoot(document.getElementById('root')).render(<App/>)
+

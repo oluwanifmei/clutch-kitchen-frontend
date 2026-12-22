@@ -1,0 +1,89 @@
+import {useEffect,useState} from 'react'
+import {Bike,Store,Landmark,ArrowRight,ArrowLeft,ShoppingBag,Check} from 'lucide-react'
+import {line,money} from './MenuPage'
+import './checkout.css'
+
+const fees={'Zone A':800,'Zone B':1500,'Zone C':2200}
+
+export default function Checkout({cart,total,edit}){
+  const [delivery,setDelivery]=useState(true)
+  const [zone,setZone]=useState('')
+  const [review,setReview]=useState(null)
+  const [reported,setReported]=useState(false)
+  useEffect(()=>setReview(null),[cart])
+  const fee=delivery?fees[zone]:0
+  const amount=fee===undefined?'—':money(total+fee)
+  function proceed(event){
+    event.preventDefault()
+    const data=Object.fromEntries(new FormData(event.currentTarget))
+    setReview({...data,reference:'DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase()})
+    setReported(false)
+    window.scrollTo(0,0)
+  }
+  if(!Object.keys(cart).length)return <main id="top" className="checkout"><section className="empty">
+    <ShoppingBag size={48}/><h2>YOUR BAG IS EMPTY</h2>
+    <a href="/menu" className="cta">Explore the menu <ArrowRight/></a>
+  </section></main>
+  return <main id="top" className="checkout">
+    <div className="checkout-head"><section>
+      <a href="/menu"><ArrowLeft size={17}/> Menu</a>
+      <h1>{review?'BANK TRANSFER':'CHECKOUT'}<span>.</span></h1>
+      <div>Preview only · Sample prices and fees · No money will be collected</div>
+    </section></div>
+    <section className="checkout-grid">
+      <form id="details" hidden={!!review} onSubmit={proceed}>
+        <div className="panel">
+          <h3>How would you like your order?</h3>
+          <div className="methods">
+            <button type="button" aria-pressed={delivery} onClick={()=>setDelivery(true)}><Bike/> Delivery</button>
+            <button type="button" aria-pressed={!delivery} onClick={()=>setDelivery(false)}><Store/> Pickup</button>
+          </div>
+          {delivery?<div className="fields">
+            <label>Delivery zone<select required value={zone} onChange={e=>setZone(e.target.value)}>
+              <option value="">Select a sample zone</option>
+              {Object.entries(fees).map(([name,value])=><option key={name} value={name}>{name} · {money(value)}</option>)}
+            </select></label>
+            <label>Delivery address<input name="address" autoComplete="street-address" required pattern=".*\S.*" placeholder="House number, street and area"/></label>
+          </div>:<p>Free pickup from Clutch Kitchen. Collection address and hours are pending confirmation.</p>}
+        </div>
+        <div className="panel">
+          <h3>Your details</h3>
+          <div className="fields">
+            <label>Full name<input required name="customer" autoComplete="name" pattern=".*\S.*" placeholder="Your name"/></label>
+            <label>Phone number<input required name="phone" type="tel" autoComplete="tel" pattern="(?:0|\+234)\s*[789](?:\s*\d){9}" title="Enter a Nigerian mobile number, e.g. 08012345678" placeholder="0801 234 5678"/></label>
+            <label>Email (optional)<input type="email" name="email" autoComplete="email" placeholder="you@example.com"/></label>
+            <label>Order notes (optional)<input name="notes" placeholder="Any special requests?"/></label>
+          </div>
+        </div>
+      </form>
+      {review&&<div className="panel transfer">
+        <Landmark size={34}/><h3>Manual bank transfer</h3>
+        <small>Transfer amount</small><h2>{amount}</h2>
+        <p>Demo only. Do not send money. Verified bank details will appear here when ordering opens.</p>
+        <div className="bill">Bank<b>Pending setup</b></div>
+        <div className="bill">Account number<b>•••• ••• •••</b></div>
+        <div className="bill">Reference<b>{review.reference}</b></div>
+        <p><b>{review.customer}</b> · {review.phone}<br/>{delivery?zone+' · '+review.address:'Kitchen pickup'}<br/>{review.notes}</p>
+        {reported?<p role="status"><Check/> Demo complete. A live payment would await verification by the kitchen. No order was submitted.</p>:
+        <button className="cta" onClick={()=>setReported(true)}>Simulate “I have paid”</button>}
+        <button className="back" onClick={()=>setReview(null)}>Edit checkout details</button>
+      </div>}
+      <aside className="panel">
+        <div className="bill"><h3>Order summary</h3><button className="back" onClick={()=>{setReview(null);edit()}}>Edit bag</button></div>
+        {Object.entries(cart).map(([key,n])=>{
+          const item=line(key)
+          return <div className="order-item" key={key}>
+            <img src={item.image} alt=""/><div>{n} × {item.name}<br/><small>{item.details}</small></div>
+            <b>{money(item.price*n)}</b>
+          </div>
+        })}
+        <div className="bill">Subtotal<b>{money(total)}</b></div>
+        <div className="bill">{delivery?'Delivery fee':'Pickup'}<b>{delivery?fee===undefined?'Select zone':money(fee):'Free'}</b></div>
+        <div className="bill grand" aria-live="polite">Total<b>{amount}</b></div>
+        {!review&&<><div className="bank"><Landmark size={19}/> Manual bank transfer</div>
+        <button form="details" type="submit" className="cta">Review transfer <ArrowRight size={20}/></button></>}
+      </aside>
+    </section>
+  </main>
+}
+
