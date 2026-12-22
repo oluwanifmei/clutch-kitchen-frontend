@@ -34,16 +34,16 @@ function Customize({index,add,close}){
     <div className="options">
       <h3 id="dish-title">{item.name}</h3>
       <small>{item.desc}</small>
-      <fieldset><legend>{item.option}</legend>
+      {item.choices.length>1&&<fieldset><legend>{item.option}</legend>
         <div className="choices">{item.choices.map((label,i)=>
           <button key={label} aria-pressed={choice===i} onClick={()=>choose(i)}>{label}</button>)}</div>
-      </fieldset>
-      <fieldset><legend>Extra toppings</legend>
+      </fieldset>}
+      {Object.keys(item.extras).length>0&&<fieldset><legend>Extra toppings</legend>
         {Object.entries(item.extras).map(([name,price])=>
           <label key={name}><input type="checkbox" checked={extras.includes(name)}
             onChange={e=>setExtras(e.target.checked?[...extras,name].sort():extras.filter(x=>x!==name))}/>
             {name}<b>+{money(price)}</b></label>)}
-      </fieldset>
+      </fieldset>}
     </div>
     <div className="order-row">
       <button aria-label="Decrease quantity" disabled={quantity===1} onClick={()=>setQuantity(quantity-1)}><Minus size={18}/></button>
@@ -64,24 +64,25 @@ export default function MenuPage({add,showBag}){
   })
   return <main id="top" className="catalog">
     <div className="menu-intro"><section>
-      <div className="label">✦　CLUTCH KITCHEN</div>
-      <h1>THE <span>MENU.</span></h1>
-      <p>Pick your bite. Choose your toppings.</p>
+      <div className="menu-kicker">Clutch Kitchen</div>
+      <h1>Our <em>menu</em></h1>
+      <p>Pick your bite. Make it yours.</p>
     </section></div>
     <section className="selection">
       <div className="choices" aria-label="Categories" role="group">
         {['All',...new Set(items.filter(i=>i.available!==false).map(item=>item.category))].map(name=>
           <button key={name} aria-pressed={name===filter} onClick={()=>setFilter(name)}>{name}</button>)}
       </div>
-      <div className="dishes">
+      <p className="menu-count" role="status">Available today · {items.filter(item=>item.available!==false&&(filter==='All'||item.category===filter)).length} {filter==='All'?'on the menu':'in '+filter}</p>
+      <div className="dishes" key={filter}>
         {items.map((item,i)=>item.available!==false&&(filter==='All'||item.category===filter)&&
           <article key={i}>
-            <img src={item.image} alt={item.name}/>
+            <div className="menu-photo"><img src={item.image} alt={item.name}/></div>
             <div><small>{item.category}</small><h3>{item.name}</h3>
               <p>{item.desc}</p><strong>{money(item.price)}</strong>
-              <button disabled={item.available===false} aria-label={'Customize '+item.name}
+              <button aria-label={'Customize '+item.name}
                 onClick={()=>{select(i);modal.current.showModal();modal.current.scrollTop=0}}>
-                <SlidersHorizontal size={17}/>{item.available===false?'Sold out':'Customize'}
+                <SlidersHorizontal size={17}/>Customize
               </button>
             </div>
           </article>)}

@@ -31,3 +31,38 @@
 .timeline li{font-size:15px}
 .tracking .checkout-grid{padding-bottom:36px}
 }
+
+.tracking .track-label{display:flex;gap:12px;align-items:center;color:#ffce52;text-transform:uppercase;letter-spacing:.19em;font-size:11px}
+.track-label:before{content:"";width:30px;height:2px;background:#f9bc09}
+.tracking .checkout-head h1{margin-bottom:0;font-size:clamp(40px,6vw,84px)}
+.tracking .find-order{width:min(90%,540px)}
+.tracking .find-order label{display:grid;gap:9px;font-size:14px}
+.tracking .find-order input{padding:14px;border:1px solid #92bab3;background:#fffdf6;border-radius:12px;width:100%;min-width:0;font-size:16px}
+.tracking .find-order p,.tracking .preview-guide{font-weight:450;line-height:1.55}
+.tracking .find-order button{margin-top:16px}
+.tracking .find-order [role=alert]{display:block;color:#982d19;margin-top:10px}
+.tracking .receipt a{color:#ffcf49}
+.tracking .receipt .bank{background:#ffffff14;color:white;justify-content:flex-start}
+.tracking .receipt button{background:#f9bc09;color:#003f40;min-width:44px;height:44px;justify-content:center}
+.tracking .track-ref{font-size:clamp(17px,2vw,24px);overflow-wrap:anywhere;line-height:1.25}
+.tracking .receipt .bill b{text-transform:capitalize}
+.tracking .receipt .bill .track-ref{text-transform:none}
+.tracking .now{background:linear-gradient(120deg,#003f40,#006561)}
+.tracking .now h3{letter-spacing:-.035em}
+.tracking .timeline ol{padding-bottom:10px}
+.tracking .timeline li.done{color:#005854}
+@media(max-width:810px){
+.tracking .checkout-head h1{font-size:10vw}
+.tracking .checkout-head{background-image:linear-gradient(90deg,#003f40 42%,#003f4099 65%,transparent),url('/5.jpg')}
+.tracking .now{flex-direction:column;gap:3px}
+.tracking .now h3{font-size:26px}
+.tracking .checkout-grid{width:92%}
+}
+@media(prefers-reduced-motion:no-preference){
+.tracking .now svg,.tracking li[aria-current] svg{animation:track-pop .6s ease-out}
+.tracking li[aria-current]>div{animation:track-ring 1.8s ease-out 3}
+.tracking li.done:after{transform-origin:top;animation:track-link .45s ease-out}
+}
+@keyframes track-pop{from{opacity:0;transform:scale(.6) rotate(-18deg)}}
+@keyframes track-ring{to{box-shadow:0 0 0 12px #f9bc0900}}
+@keyframes track-link{from{transform:scaleY(0)}}

@@ -1,4 +1,5 @@
-import {Architecture,About,PaymentResult} from './Pages'
+import Home from './Home'
+import {Architecture,PaymentResult} from './Pages'
 import {config,loadStore,watchStore} from './store'
 import {packages} from './CateringPage'
 import Admin from './Admin'
@@ -23,20 +24,8 @@ const isMenu=location.pathname.replace(/\/$/,'')==='/menu'
 const links = <><a href="/">Home</a><a href="/menu">Our menu</a><a href="/catering">Catering</a><a href="/track">Track order</a><a href="/#about">About & contact</a></>
 const logo = <a href="/" className="brand"><img src="/clutch-kitchen.png" width="668" height="166" alt="Clutch Kitchen"/></a>
 
-function Catering(){
-  return <section id="catering">
-    <img loading="lazy" src="/33.jpg" alt="Golden puff-puff served in a sharing basket"/>
-    <div className="event">
-      <div className="label">✦　CATERING</div>
-      <h2>FEED THE<br/>WHOLE CREW.</h2>
-      <p>Birthday parties, office lunches or a get-together at home? Plan a spread of wraps, toasties and puff-puff for your guests.</p>
-      <a className="cta" href="/catering">Plan your event <ArrowDownRight/></a>
-    </div>
-  </section>
-}
-
 function App(){
-  const menu=items.map(item=>[item.name,item.price,item.desc])
+
   const [open,setOpen]=useState(false)
   const bag=useRef(null)
   function readCart(){
@@ -86,38 +75,7 @@ function App(){
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
     {!config.online&&!architecture&&<div className="sync-note" role="status">Store updates unavailable. Retrying automatically.</div>}
-    {architecture?<Architecture/>:isTrack&&payment?<PaymentResult reference={payment}/>: /^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
-      <section className="hero">
-        <div>
-          <div className="label">✦　CLUTCH KITCHEN SPECIALS</div><h1>BIG BITES.<br/><span>NO DULLING.</span></h1>
-          <p>Loaded shawarma, golden toast and sweet little extras. What are you craving today?</p>
-          <a className="cta" href="/menu">Order now <ArrowDownRight/></a><a className="hero-event" href="/catering">Plan an event →</a>
-        </div>
-        <img className="feature" src="/5.jpg" alt="Two grilled shawarma wraps on a wooden board" fetchPriority="high"/>
-      </section>
-      <div className="strip" aria-hidden="true">{'SHAWARMA　✦　TOAST　✦　SMALL CHOPS　✦　'.repeat(8)}</div>
-      {items.some(p=>p.available&&p.featured)&&<section id="bestsellers">
-        <h2>BESTSELLERS</h2>
-        <div className="picks">
-          {items.map((p,i)=>i).filter(i=>items[i].available!==false&&(items[i].featured??[0,3].includes(i))).map((i,rank)=><article key={i}>
-            <img src={items[i].image} alt=""/>
-            <div><b>★　0{rank+1}</b><h3>{menu[i][0]}</h3>{money(menu[i][1])}</div>
-            {controls(i)}
-          </article>)}
-        </div>
-      </section>}
-      <section id="menu">
-        <h2>THE MENU</h2>
-        <p>{config.online?'Menu prices in naira':'Prices may be out of date'} · Photos for illustration</p><div className="cards">
-        {menu.map(([name,price,desc],i)=>items[i].available!==false&&<article key={i}>
-          <img src={items[i].image} alt={name} loading="lazy"/>
-          <div className="copy"><h3>{name}</h3><small>{desc}</small></div>
-          <strong>{money(price)}</strong>{controls(i)}
-        </article>)}</div>
-      </section>
-      <Catering/>
-      <About/>
-    </main>}
+    {architecture?<Architecture/>:isTrack&&payment?<PaymentResult reference={payment}/>: /^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<Home controls={controls}/> }
     <footer>
       <div className="foot">
         <div>{logo}<p>Shawarma, toasties and small chops for one or a crowd.</p></div>
@@ -127,15 +85,21 @@ function App(){
       <details id="privacy"><summary>How we use your information</summary><p>We use your contact details, order and delivery information to fulfil orders and respond to enquiries. Your bag is stored in this browser tab. Demo items and status are stored in this browser for up to 24 hours, without your contact details. Test checkout sends your email and payment amount to Paystack. Please use sample data during testing.</p></details>
       <div className="base">© {new Date().getFullYear()} Clutch Kitchen<a href="#top">Back to top <ArrowUp size={16}/></a></div>
     </footer>
-    <dialog ref={bag} aria-label="Your bag">
-      <div className="flex justify-between items-center"><h2>YOUR BAG</h2>
+    <dialog className="cart-drawer" ref={bag} aria-label="Your bag">
+      <div className="cart-heading"><h2>Your <em>bag</em></h2>
         <button aria-label="Close" onClick={()=>bag.current.close()}><X/></button></div>
+      <div className="cart-lines">
       {!count && <p>Your bag is empty.</p>}
       {Object.keys(cart).map(i=> <article key={i}>
-        <div className="bag-info">{line(i).name}<br/><small>{line(i).details}</small><br/>{money(line(i).price*cart[i])}</div>{controls(i)}
+        <img src={line(i).image} alt=""/>
+        <div className="bag-info">{line(i).name}<small>{line(i).details}</small></div>
+        <b>{money(line(i).price*cart[i])}</b>
+        {controls(i)}
+        <button className="delete-line" aria-label={'Remove all '+line(i).name} onClick={()=>change(i,-cart[i])}>Remove</button>
       </article>)}
-      <p>Subtotal <b>{money(total)}</b></p>
+      </div>
       <div className="bag-actions">
+      {count>0&&<><p aria-live="polite">Subtotal <b>{money(total)}</b></p><small>Delivery is calculated at checkout. Pickup is free.</small></>}
       {count>0&&(isCheckout?<button className="cta" onClick={()=>bag.current.close()}>Continue checkout</button>:<a className="cta" href="/checkout">Checkout <ArrowDownRight/></a>)}
       {isMenu?<button className="continue" onClick={()=>bag.current.close()}>Continue shopping</button>:<a href="/menu">Browse menu</a>}
       </div>

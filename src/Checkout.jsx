@@ -44,19 +44,19 @@ export default function Checkout({cart,total,edit}){
     window.scrollTo(0,0)
   }
   if(!Object.keys(cart).length)return <main id="top" className="checkout"><section className="empty">
-    <ShoppingBag size={48}/><h2>YOUR BAG IS EMPTY</h2>
+    <ShoppingBag size={48}/><h2>Your bag is <em>empty</em></h2>
     <a href="/menu" className="cta">Explore the menu <ArrowRight/></a>
   </section></main>
   return <main id="top" className="checkout">
     <div className="checkout-head"><section>
       <a href="/menu"><ArrowLeft size={17}/> Menu</a>
-      <h1>{review?'REVIEW ORDER':'CHECKOUT'}<span>.</span></h1>
-      <div>{config.test?'Paystack test mode · No real charges':'Practice order · Use sample details · No real payment'}</div>
+      <h1>{review?<>Review <em>order</em></>:<>Check<em>out</em></>}</h1>
+      <div>{config.test?'Paystack test mode · No real charges':'Demo only · Use sample details'}</div>
     </section></div>
     <section className="checkout-grid">
       <form id="details" hidden={!!review} onSubmit={proceed}>
         <div className="panel">
-          <h3>How would you like your order?</h3>
+          <h3>Delivery or <em>pickup?</em></h3>
           <div className="methods">
             <button type="button" aria-pressed={delivery} onClick={()=>setDelivery(true)}><Bike/> Delivery</button>
             <button type="button" aria-pressed={!delivery} onClick={()=>setDelivery(false)}><Store/> Pickup</button>
@@ -70,7 +70,7 @@ export default function Checkout({cart,total,edit}){
           </div>:<p>Free pickup · {config.profile.location||'Clutch Kitchen'}{config.profile.opening_hours&&<><br/>{config.profile.opening_hours}</>}</p>}
         </div>
         <div className="panel">
-          <h3>Your details</h3>
+          <h3>Your <em>details</em></h3>
           <div className="fields">
             <label>Full name<input required name="customer" autoComplete="name" pattern=".*\S.*" placeholder="Your name"/></label>
             <label>Phone number<input required name="phone" type="tel" autoComplete="tel" pattern="(?:0|\+234)\s*[789](?:\s*\d){9}" title="Enter a Nigerian mobile number, e.g. 08012345678" placeholder="0801 234 5678"/></label>
@@ -93,7 +93,7 @@ export default function Checkout({cart,total,edit}){
         <button className="back" onClick={()=>setReview(null)}>Edit checkout details</button>
       </div>}
       <aside className="panel">
-        <div className="bill"><h3>Order summary</h3><button className="back" onClick={()=>{setReview(null);edit()}}>Edit bag</button></div>
+        <div className="bill"><h3>Order <em>summary</em></h3><button className="back" onClick={()=>{setReview(null);edit()}}>Edit bag</button></div>
         {Object.entries(cart).map(([key,n])=>{
           const item=line(key)
           return <div className="order-item" key={key}>
