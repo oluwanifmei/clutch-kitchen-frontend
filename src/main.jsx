@@ -1,3 +1,4 @@
+import Admin from './Admin'
 import CateringPage from './CateringPage'
 import Tracking from './Tracking'
 import Checkout from './Checkout'
@@ -109,5 +110,6 @@ function App(){
     </dialog>
   </>
 }
-createRoot(document.getElementById('root')).render(<App/>)
+createRoot(document.getElementById('root')).render(location.pathname.replace(/\/$/,'')==='/admin'?<Admin/>:<App/>)
+
 

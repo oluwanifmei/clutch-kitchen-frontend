@@ -1,0 +1,84 @@
+.admin{display:grid;grid-template-columns:232px minmax(0,1fr);background:#f6f7f2;min-height:100vh;font-size:14px}
+.rail{position:sticky;top:0;height:100vh;background:#015959;color:white;padding:32px 16px;display:flex;flex-direction:column}
+.rail img{width:182px;margin:auto}
+.tabs{display:grid;gap:8px;margin-top:46px}
+.tabs button,.admin .plain{background:none;border:none}
+.tabs button{padding:15px;border-radius:12px}
+.tabs button:hover,.tabs button[aria-pressed=true]{background:#f9bc09;color:#003f40}
+.tabs b{margin-left:auto;background:white;color:#015959;border-radius:24px;padding:1px 8px}
+.store,.ad-line,.ad-top,.rank,.tools{display:flex;align-items:center;gap:12px}
+.store{margin-top:auto;padding:12px}
+.admin main{padding:36px 4%;width:100%;max-width:1480px;margin:auto;margin-top:0}
+.admin h1,.admin h2{font:800 22px/1.2 "DM Sans Variable",sans-serif;letter-spacing:-.04em}
+.admin h1{font-size:42px;margin-top:5px}
+.ad-top,.ad-line{justify-content:space-between}
+.ad-top small{font-size:11px;letter-spacing:.16em;font-weight:800}
+.ad-top b,.record em{background:#e2f4e9;padding:6px 11px;border-radius:20px;font:inherit;font-size:12px;white-space:nowrap}
+.ad-top b,.record .amber{background:#ffebae;color:#694500}
+.ad-note,.admin small{color:#55726e;font-weight:500;font-size:13px}
+.ad-note{margin-top:7px}
+.metrics,.charts{display:grid;gap:18px;margin:24px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.charts{grid-template-columns:1.5fr 1fr}
+.admin .box,.metrics button{background:white;border:1px solid #dfe8df;padding:22px;border-radius:20px;color:#003f40;box-shadow:0 5px 18px #003f4005;min-width:0}
+.metrics button{display:grid;text-align:left;position:relative;gap:6px}
+.metrics button:first-child{background:#015959;color:white}
+.metrics svg:first-child{background:#ffedb6;color:#015959;border-radius:11px;padding:8px;width:37px;height:37px;margin-bottom:6px}
+.metrics svg:last-child{position:absolute;right:18px;top:18px}
+.metrics span{color:inherit;font-size:13px}
+.metrics strong{margin:0;font-size:clamp(21px,2vw,32px);letter-spacing:-.04em}
+.metrics button:hover{border-color:#f9bc09}
+.admin select,.admin input,.admin textarea{background:white;border:1px solid #cddcd8;border-radius:10px;color:#003f40;padding:10px;min-width:0}
+.bars{display:flex;justify-content:space-around;align-items:end;height:182px;gap:3px}
+.bars>div{display:grid;justify-items:center;gap:7px;font-size:11px}
+.bars small{font-size:11px}
+.bars>div>div{background:#07817a;border-radius:7px 7px 2px 2px;width:clamp(16px,2vw,36px)}
+.bars>div:last-child>div{background:#f9bc09}
+.rank{margin-top:14px}
+.rank img,.record img{width:38px;height:38px;border-radius:10px;object-fit:cover}
+.rank b{margin-left:auto}
+.ad-line button,.ad-line select{font-size:13px;padding:8px 12px}
+.admin .record{width:100%;display:grid;grid-template-columns:90px 1fr 160px 100px 18px;text-align:left;border:0;border-top:1px solid #e8ede7;border-radius:0;background:none;color:#003f40;padding:14px 0;overflow-wrap:anywhere}
+.record small{display:block;margin-top:3px}
+.record em{justify-self:start}
+.record b:last-of-type{text-align:right}
+.admin .record:hover{transform:none;background:#f4faf7}
+.ad-line{margin-bottom:14px}
+.tools{margin-bottom:18px}
+.admin dialog{padding:26px;color:#003f40;background:white}
+.admin dialog form{margin-top:24px}
+.admin dialog p{font-size:16px;margin:16px 0}
+.admin input[type=checkbox]{width:20px;height:20px;accent-color:#015959}
+.verify label,.admin .check{display:flex;align-items:center;gap:10px}
+.verify{background:#fff8e4;padding:18px;border-radius:14px}
+.verify label{margin:16px 0}
+.admin .plain{color:#803900;margin-top:6px}
+@media(max-width:1150px){
+.admin{grid-template-columns:190px minmax(0,1fr)}
+.metrics{grid-template-columns:1fr 1fr}
+.admin .record{grid-template-columns:72px 1fr 135px 82px 16px}
+.charts{grid-template-columns:1fr}
+}
+@media(max-width:850px){
+.admin{display:block}
+.rail{height:auto;position:static;padding:16px}
+.rail img{width:146px;margin:0}
+.store{position:absolute;top:14px;right:10px;font-size:12px}
+.tabs{grid-template-columns:repeat(3,1fr);gap:4px;margin-top:16px}
+.tabs button{font-size:12px;justify-content:center;flex-direction:column;gap:4px;padding:8px}
+.tabs b{display:none}
+.admin main{padding:24px 4%}
+.admin h1{font-size:30px}
+.admin h2{font-size:19px}
+.metrics,.charts{gap:10px;margin:16px 0}
+.admin .box,.metrics button{padding:14px}
+.metrics span{font-size:12px}
+.admin .record{grid-template-columns:1fr auto;gap:6px}
+.record>div{grid-column:1;grid-row:2}
+.record b:last-of-type{grid-column:2;grid-row:2}
+.record>b:first-child{grid-column:1;grid-row:1;text-align:left}
+.record em{grid-column:2;grid-row:1;justify-self:end}
+.record svg{display:none}
+.bars small,.bars>div{font-size:10px}
+.ad-top b{font-size:10px}
+.tools select{max-width:46%}
+}
