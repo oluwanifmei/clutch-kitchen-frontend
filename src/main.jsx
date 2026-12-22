@@ -124,7 +124,7 @@ function App(){
         <div><b>EXPLORE</b>{links}</div>
         <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="/catering">Plan an event</a><a href="#privacy">Privacy</a></div>
       </div>
-      <details id="privacy"><summary>How we use your information</summary><p>We use your contact details, order and delivery information to fulfil orders and respond to enquiries. Your bag is stored in this browser tab. Test checkout sends your email and payment amount to Paystack. Please use sample data during testing.</p></details>
+      <details id="privacy"><summary>How we use your information</summary><p>We use your contact details, order and delivery information to fulfil orders and respond to enquiries. Your bag is stored in this browser tab. Demo items and status are stored in this browser for up to 24 hours, without your contact details. Test checkout sends your email and payment amount to Paystack. Please use sample data during testing.</p></details>
       <div className="base">© {new Date().getFullYear()} Clutch Kitchen<a href="#top">Back to top <ArrowUp size={16}/></a></div>
     </footer>
     <dialog ref={bag} aria-label="Your bag">
@@ -135,7 +135,10 @@ function App(){
         <div className="bag-info">{line(i).name}<br/><small>{line(i).details}</small><br/>{money(line(i).price*cart[i])}</div>{controls(i)}
       </article>)}
       <p>Subtotal <b>{money(total)}</b></p>
+      <div className="bag-actions">
       {count>0&&(isCheckout?<button className="cta" onClick={()=>bag.current.close()}>Continue checkout</button>:<a className="cta" href="/checkout">Checkout <ArrowDownRight/></a>)}
+      {isMenu?<button className="continue" onClick={()=>bag.current.close()}>Continue shopping</button>:<a href="/menu">Browse menu</a>}
+      </div>
     </dialog>
   </>
 }

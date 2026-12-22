@@ -50,8 +50,8 @@ export default function Checkout({cart,total,edit}){
   return <main id="top" className="checkout">
     <div className="checkout-head"><section>
       <a href="/menu"><ArrowLeft size={17}/> Menu</a>
-      <h1>{review?'BANK TRANSFER':'CHECKOUT'}<span>.</span></h1>
-      <div>Preview only · Sample prices and fees · No money will be collected</div>
+      <h1>{review?'REVIEW ORDER':'CHECKOUT'}<span>.</span></h1>
+      <div>{config.test?'Paystack test mode · No real charges':'Practice order · Use sample details · No real payment'}</div>
     </section></div>
     <section className="checkout-grid">
       <form id="details" hidden={!!review} onSubmit={proceed}>
@@ -80,17 +80,15 @@ export default function Checkout({cart,total,edit}){
         </div>
       </form>
       {review&&<div className="panel transfer">
-        <Landmark size={34}/><h3>Manual bank transfer</h3>
-        <small>Transfer amount</small><h2>{amount}</h2>
-        <p>Demo only. Do not send money. Verified bank details will appear here when ordering opens.</p>
-        <div className="bill">Bank<b>Pending setup</b></div>
-        <div className="bill">Account number<b>•••• ••• •••</b></div>
+        <Landmark size={34}/><h3>Confirm your demo order</h3>
+        <small>Order total</small><h2>{amount}</h2>
+        <p>Check the items and total. This sends a practice order to the owner view in this browser only. No transfer is required.</p>
         <div className="bill">Reference<b>{review.reference}</b></div>
         <p><b>{review.customer}</b> · {review.phone}<br/>{delivery?zone+' · '+review.address:'Kitchen pickup'}<br/>{review.notes}</p>
         <button className="cta" onClick={()=>{
           try {startPreview(review.reference,cart,delivery,zone,fee)}
           catch {setFailed(true)}
-        }}>Simulate “I have paid”</button>
+        }}>Place demo order</button>
         {failed&&<p role="alert">Unable to save this preview. Enable site storage to try again.</p>}
         <button className="back" onClick={()=>setReview(null)}>Edit checkout details</button>
       </div>}
@@ -106,9 +104,9 @@ export default function Checkout({cart,total,edit}){
         <div className="bill">Subtotal<b>{money(total)}</b></div>
         <div className="bill">{delivery?'Delivery fee':'Pickup'}<b>{delivery?fee===undefined?'Select zone':money(fee):'Free'}</b></div>
         <div className="bill grand" aria-live="polite">Total<b>{amount}</b></div>
-        {!review&&<><div className="bank"><Landmark size={19}/> {config.test?'Paystack test mode':'Manual bank transfer preview'}</div>
+        {!review&&<><div className="bank"><Landmark size={19}/> {config.test?'Paystack test mode':'Demo checkout · No charge'}</div>
         {error&&<p role="alert">{error}</p>}
-        <button form="details" disabled={busy} type="submit" className="cta">{busy?'Opening…':config.test?'Pay with Paystack (test)':'Review transfer'} <ArrowRight size={20}/></button></>}
+        <button form="details" disabled={busy||!config.online} type="submit" className="cta">{busy?'Opening…':config.test?'Pay with Paystack (test)':'Review order'} <ArrowRight size={20}/></button></>}
       </aside>
     </section>
   </main>

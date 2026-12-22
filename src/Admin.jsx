@@ -1,3 +1,4 @@
+import {PreviewInbox,usePreviews} from './PreviewOrders'
 import {api,notifyStore} from './store'
 import {useState,useRef,useEffect} from 'react'
 import {LayoutDashboard, ShoppingBag, Landmark, Utensils, CalendarDays, ChartColumn, ArrowUpRight, X, Plus, ChevronRight, Wallet, Clock, Store, Package, Settings} from 'lucide-react'
@@ -56,6 +57,8 @@ function PasswordSettings({request}){
 }
 
 export default function Admin(){
+  const previews=usePreviews()
+  const activePreviews=previews.filter(o=>o.stage<4).length
   const [db,setDB]=useState(null)
   const [token,setToken]=useState('')
   const [error,setError]=useState('')
@@ -85,7 +88,7 @@ export default function Admin(){
     return ()=>{active=false;clearInterval(timer)}
   },[token])
   const [notice,setNotice]=useState('')
-  const [page,setPage]=useState(0)
+  const [page,setPage]=useState(location.hash==='#orders'?1:0)
   const [filter,setFilter]=useState('All')
   const [search,setSearch]=useState('')
   const [current,setCurrent]=useState(null)
@@ -138,13 +141,15 @@ export default function Admin(){
       <a href="/"><img src="/clutch-kitchen.png" alt="Clutch Kitchen"/></a>
       <div className="tabs">{tabs.map((name,i)=>{
         const Icon=icons[i]
-        return <button key={name} aria-pressed={page===i} onClick={()=>go(i)}><Icon size={19}/>{name}{i===2&&!!waiting.length&&<b>{waiting.length}</b>}</button>
+        return <button key={name} aria-pressed={page===i} onClick={()=>go(i)}><Icon size={19}/>{name}{i===1&&activePreviews>0&&<b>{activePreviews}</b>}{i===2&&!!waiting.length&&<b>{waiting.length}</b>}</button>
       })}</div>
       <a href="/?owner=1" className="store"><Store size={17}/> View storefront <ArrowUpRight size={16}/></a>
     </aside>
     <main>
       <div className="ad-top"><div><small>CLUTCH KITCHEN / ADMIN</small><h1>{tabs[page]}</h1></div><div className="owner-controls"><PasswordSettings request={request}/><button onClick={()=>location.replace('/admin')}>Sign out</button></div></div>
       <div className="ad-note">Paystack test orders · Updates every 15 seconds · Menu changes affect the storefront.</div>
+      {activePreviews>0&&page!==1&&<button className="preview-alert" onClick={()=>go(1)}>View demo orders ({activePreviews}) <ChevronRight size={16}/></button>}
+      {page===1&&previews.length>0&&<PreviewInbox orders={previews}/>}
       {(page===0||page===5)&&<>
         <div className="metrics">
           {[[Wallet,'Verified payments',money(sum(revenue)),5],[ShoppingBag,'Active orders',orders.filter(o=>o.step<4).length,1],[Clock,'Awaiting verification',waiting.length,2],[CalendarDays,'New enquiries',catering.filter(o=>o.status==='New').length,4]].map(([Icon,title,value,to])=>
@@ -174,7 +179,7 @@ export default function Admin(){
         <a href="/architecture">View architecture drawing →</a>
       </div>}
       {page!==5&&page!==7&&<div className="box">
-        <div className="ad-line"><h2>{['Recent orders','Order queue','Test payments','Menu catalogue','Event enquiries','','Catering packages'][page]}</h2>
+        <div className="ad-line"><h2>{['Recent orders','Paystack test orders','Test payments','Menu catalogue','Event enquiries','','Catering packages'][page]}</h2>
           {page===0&&<button onClick={()=>go(1)}>All orders <ChevronRight size={16}/></button>}
           {page===6&&<button onClick={()=>open('packages',{id:null,available:true,guests:10})}><Plus size={16}/> Add package</button>}
           {page===3&&<button onClick={()=>open('products',{id:null,available:true,image:'/10.jpg'})}><Plus size={16}/> Add product</button>}
