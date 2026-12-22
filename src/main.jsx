@@ -30,7 +30,7 @@ function App(){
   }
   return <>
     <header><nav>
-      <a href="#" className="brand"><img src="/wrap.svg" width="48" alt=""/>CLUTCH KITCHEN</a>
+      <a href="#" className="brand"><img src="/clutch-kitchen.png" width="668" height="166" alt="Clutch Kitchen"/></a>
       <a href="#menu" className="hidden md:block hover:underline">Our menu</a>
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
@@ -67,4 +67,3 @@ function App(){
   </>
 }
 createRoot(document.getElementById('root')).render(<App/>)
-

@@ -5,11 +5,11 @@ nav,section{width:min(89%,1220px);margin:auto}
 nav,.brand,button,.cta,article,.hero{display:flex;align-items:center;gap:10px}
 nav,.hero,article{justify-content:space-between}
 nav{height:86px}
-.brand,h1,h2,.strip{font-family:Anton,sans-serif;font-weight:400}
-.brand{font-size:clamp(18px,3vw,29px);letter-spacing:-.03em;gap:4px}
+h1,h2,.strip{font-family:Anton,sans-serif;font-weight:400}
+.brand{width:min(55vw,228px)} nav button{background:#ffb800;color:#191919;border-color:transparent}
 button,.cta{border:2px solid #191919;background:#191919;color:white;border-radius:50px;padding:10px 19px;cursor:pointer;transition:.2s}
 button:hover,.cta:hover{background:#ffb800;color:#191919;transform:translateY(-3px)}
-header{position:sticky;top:0;z-index:5;background:#fff8f0}
+header{position:sticky;top:0;z-index:5;background:#015959;color:#fff8f0}
 nav{height:76px}
 .hero{width:100%;position:relative;isolation:isolate;background:#090807;color:#fff8f0;padding:clamp(60px,6vw,108px) max(5.5%,(100% - 1220px)/2)}
 .feature{position:absolute;right:0;top:0;width:64%;height:100%;object-fit:cover;object-position:center 70%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 32%)}
