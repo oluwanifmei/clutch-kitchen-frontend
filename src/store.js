@@ -2,29 +2,53 @@ export const api=(path,options={})=>fetch((import.meta.env.VITE_API_URL||'')+'/a
   if(!r.ok)throw Error(String(r.status))
   return r.json()
 })
-export const config={online:false,test:false}
+export const config={online:false,test:false,profile:{}}
+let last,loading
+const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('ck-catalog'):null
+export function notifyStore(){channel?.postMessage('changed')}
+export function watchStore(update){
+  const refresh=()=>{if(!document.hidden)update()}
+  const timer=setInterval(refresh,15000)
+  window.addEventListener('focus',refresh)
+  document.addEventListener('visibilitychange',refresh)
+  channel?.addEventListener('message',refresh)
+  return ()=>{
+    clearInterval(timer)
+    window.removeEventListener('focus',refresh)
+    document.removeEventListener('visibilitychange',refresh)
+    channel?.removeEventListener('message',refresh)
+  }
+}
 export async function loadStore(items,packages){
-  const [catalog,events,pay,profile]=await Promise.allSettled([api('products'),api('catering-packages'),api('payments/config'),api('profile')])
-  config.profile=profile.value||{}
-  if(catalog.value?.products){
-    const rows=catalog.value.products
-    // Preserve the original four bag indexes even if a dish becomes unavailable.
-    const ids=[2,1,3,4]
-    for(const [i,id] of ids.entries()){
-      const p=rows.find(row=>row.id===id)
-      if(!p){items[i].available=false;continue}
-      Object.assign(items[i],p.options,{id,name:p.name,price:p.price,desc:p.description,
-        image:p.image_url,category:p.category,featured:p.is_featured})
-    }
-    for(const p of rows.filter(row=>!ids.includes(row.id))){
-      items[p.id-1]={id:p.id,name:p.name,price:p.price,desc:p.description,image:p.image_url,
-        featured:p.is_featured,category:p.category,option:'Selection',choices:['Regular'],extras:{},...p.options}
-    }
-    config.online=true
-    config.test=!!pay.value?.test
+  if(loading)return loading
+  loading=refresh(items,packages).finally(()=>{loading=null})
+  return loading
+}
+async function refresh(items,packages){
+  let data
+  try{ data=await api('storefront',{cache:'no-store'}) }
+  catch{
+    const changed=config.online
+    config.online=false
+    config.test=false
+    if(!last){items.length=0;packages.length=0}
+    return changed
   }
-  if(events.value){
-    const cards=events.value.map(p=>[p.name,packages[p.id-1]?.[1]||'Events',p.description,p.guests_min||1,packages[p.id-1]?.[4]||33])
-    packages.splice(0,packages.length,...cards)
+  const fingerprint=JSON.stringify(data)
+  if(last===fingerprint&&config.online)return false
+  last=fingerprint
+  Object.assign(config,{online:true,profile:data.profile,test:data.test})
+  // Keep original bag slots stable when products are removed or reactivated.
+  const original=[2,1,3,4]
+  items.forEach(item=>item.available=false)
+  for(const p of data.products){
+    const slot=original.includes(p.id)?original.indexOf(p.id):p.id-1
+    items[slot]={id:p.id,name:p.name,price:p.price,desc:p.description,image:p.image_url,
+      category:p.category,available:true,featured:p.is_featured,choices:['Regular'],extras:{},
+      option:({1:'Heat level',2:'Heat level',3:'Toast level',4:'Finish'})[p.id]||'Selection',...p.options}
   }
+  packages.splice(0,packages.length,...data.packages.map(p=>[
+    p.name,'Catering',p.description,p.guests_min||1,({1:22,2:3,3:33})[p.id]||5,p.id
+  ]))
+  return true
 }

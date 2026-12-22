@@ -62,12 +62,12 @@ export default function Checkout({cart,total,edit}){
             <button type="button" aria-pressed={!delivery} onClick={()=>setDelivery(false)}><Store/> Pickup</button>
           </div>
           {delivery?<div className="fields">
-            <label>Delivery zone<select required value={zone} onChange={e=>setZone(e.target.value)}>
+            <label>Delivery zone{config.profile.service_areas&&<small>{config.profile.service_areas}</small>}<select required value={zone} onChange={e=>setZone(e.target.value)}>
               <option value="">Select a sample zone</option>
               {Object.entries(fees).map(([name,value])=><option key={name} value={name}>{name} · {money(value)}</option>)}
             </select></label>
             <label>Delivery address<input name="address" autoComplete="street-address" required pattern=".*\S.*" placeholder="House number, street and area"/></label>
-          </div>:<p>Free pickup from Clutch Kitchen. Collection address and hours are pending confirmation.</p>}
+          </div>:<p>Free pickup · {config.profile.location||'Clutch Kitchen'}{config.profile.opening_hours&&<><br/>{config.profile.opening_hours}</>}</p>}
         </div>
         <div className="panel">
           <h3>Your details</h3>

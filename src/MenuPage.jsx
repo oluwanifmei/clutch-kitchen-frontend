@@ -1,4 +1,4 @@
-import {useState,useRef} from 'react'
+import {useState,useRef,useEffect} from 'react'
 import {Plus,Minus,X,SlidersHorizontal} from 'lucide-react'
 import './menu.css'
 
@@ -58,6 +58,10 @@ export default function MenuPage({add,showBag}){
   const [filter,setFilter]=useState('All')
   const [selected,select]=useState(null)
   const modal=useRef(null)
+  useEffect(()=>{
+    if(selected!==null&&!items[selected]?.available)modal.current.close()
+    if(filter!=='All'&&!items.some(i=>i.available&&i.category===filter))setFilter('All')
+  })
   return <main id="top" className="catalog">
     <div className="menu-intro"><section>
       <div className="label">✦　CLUTCH KITCHEN</div>
@@ -82,10 +86,10 @@ export default function MenuPage({add,showBag}){
             </div>
           </article>)}
       </div>
-      <small>Sample menu and prices · Photos for illustration</small>
+      <small>Photos for illustration</small>
     </section>
     <dialog className="custom" ref={modal} aria-labelledby="dish-title" onClose={()=>select(null)}>
-      {selected!==null && <Customize index={selected} close={()=>modal.current.close()}
+      {selected!==null && items[selected]?.available && <Customize index={selected} close={()=>modal.current.close()}
         add={(key,n)=>{add(key,n);showBag()}}/>}
     </dialog>
   </main>

@@ -1,4 +1,4 @@
-import {api} from './store'
+import {api,notifyStore} from './store'
 import {useState,useRef,useEffect} from 'react'
 import {LayoutDashboard, ShoppingBag, Landmark, Utensils, CalendarDays, ChartColumn, ArrowUpRight, X, Plus, ChevronRight, Wallet, Clock, Store, Package, Settings} from 'lucide-react'
 import {items,money} from './MenuPage'
@@ -117,13 +117,14 @@ export default function Admin(){
     setBusy(true)
     try{
       await request(type,row)
+      if(['products','packages','profile'].includes(type))notifyStore()
       setDB(await request('dashboard'))
       if(type==='profile')setNotice('Saved to the storefront.')
       else dialog.current.close()
       setError('')
     }catch(e){
       if(e.message==='401')location.reload()
-      setError('Could not save. Reopen this record and check the values.')
+      setError(type==='packages'&&e.message==='409'?'That package name is already in use.':'Could not save. Reopen this record and check the values.')
     }finally{setBusy(false)}
   }
   const row=current?.row
@@ -162,11 +163,11 @@ export default function Admin(){
           </div>
         </div>
       </>}
-      {page===7&&<div className="box business"><h2>Public business information</h2>
+      {page===7&&<div className="box business" onChange={()=>setNotice('')}><h2>Public business information</h2>
         <p>Saved details appear in About &amp; contact on the homepage. Leave a field blank to hide it.</p>
         <form onSubmit={e=>{e.preventDefault();setError('');save('profile',Object.fromEntries(new FormData(e.currentTarget)))}}>
           {Object.entries({story:'Kitchen story',location:'Pickup location',opening_hours:'Opening hours',service_areas:'Delivery areas',public_phone:'Public phone',public_whatsapp:'Public WhatsApp number'}).map(([k,title])=>
-            <label key={k}>{title}{k==='story'?<textarea maxLength={600} name={k} defaultValue={db.profile[k]}/>:<input maxLength={600} name={k} defaultValue={db.profile[k]} {...(k.startsWith('public')?{type:'tel',pattern:'[+]?[0-9]{10,15}',placeholder:'+234…',title:'10 to 15 digits, no spaces'}:{})}/>}</label>)}
+            <label key={k}>{title}{k==='story'?<textarea maxLength={600} name={k} defaultValue={db.profile[k]}/>:<input maxLength={600} name={k} defaultValue={db.profile[k]} {...(k.startsWith('public')?{type:'tel',placeholder:'+234…',title:'10 to 15 digits, no spaces'}:{})}/>}</label>)}
           <button disabled={busy}>Save public details</button>
           <div role="status">{error||notice}</div>
         </form>
@@ -248,7 +249,7 @@ function Editor({type,row:o,save}){
         <label>Request status<select name="status" value={status} onChange={e=>setStatus(e.target.value)}>
           {['New','Quoted','Accepted','Deposit paid','Completed','Declined'].map(v=><option key={v}>{v}</option>)}</select></label>
         <label>Kitchen notes<textarea name="notes" defaultValue={o.notes||''}/></label>
-        <small>Saving updates this preview only. No message is sent.</small>
+        <small>Saving updates this request. No message is sent.</small>
       </>}
       <button>Save changes</button>
     </form>

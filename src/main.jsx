@@ -1,11 +1,11 @@
 import {Architecture,About,PaymentResult} from './Pages'
-import {config,loadStore} from './store'
+import {config,loadStore,watchStore} from './store'
 import {packages} from './CateringPage'
 import Admin from './Admin'
 import CateringPage from './CateringPage'
 import Tracking from './Tracking'
 import Checkout from './Checkout'
-import {useState,useRef} from 'react'
+import {useState,useRef,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {LockKeyhole, ShoppingBag, ArrowDownRight, Plus, Minus, X, ArrowUp, Menu} from 'lucide-react'
 import '@fontsource/anton/latin-400.css'
@@ -39,7 +39,7 @@ function App(){
   const menu=items.map(item=>[item.name,item.price,item.desc])
   const [open,setOpen]=useState(false)
   const bag=useRef(null)
-  const [cart,setCart]=useState(()=>{
+  function readCart(){
     try {
       const saved=JSON.parse(sessionStorage.getItem('ck-bag'))||{}
       return Object.fromEntries(Object.entries(saved).filter(([key,n])=>{
@@ -48,7 +48,19 @@ function App(){
         return p&&p.available!==false&&p.choices[c]&&extras.every(x=>Object.hasOwn(p.extras,x))&&Number.isInteger(n)&&n>0
       }))
     } catch {return {}}
-  })
+  }
+  const [cart,setCart]=useState(readCart)
+  const [,render]=useState(0)
+  useEffect(()=>{
+    if(architecture)return
+    return watchStore(async()=>{
+      if(!await loadStore(items,packages))return
+      const next=readCart()
+      if(config.online)sessionStorage.setItem('ck-bag',JSON.stringify(next))
+      setCart(next)
+      render(v=>v+1)
+    })
+  },[])
   const count=Object.values(cart).reduce((a,b)=>a+b,0)
   const total=Object.entries(cart).reduce((sum,[key,n])=>sum+line(key).price*n,0)
   function change(i,n){
@@ -73,6 +85,7 @@ function App(){
       <button className="toggle" aria-label="Navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
+    {!config.online&&!architecture&&<div className="sync-note" role="status">Store updates unavailable. Retrying automatically.</div>}
     {architecture?<Architecture/>:isTrack&&payment?<PaymentResult reference={payment}/>: /^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
       <section className="hero">
         <div>
@@ -83,7 +96,7 @@ function App(){
         <img className="feature" src="/5.jpg" alt="Two grilled shawarma wraps on a wooden board" fetchPriority="high"/>
       </section>
       <div className="strip" aria-hidden="true">{'SHAWARMA　✦　TOAST　✦　SMALL CHOPS　✦　'.repeat(8)}</div>
-      <section id="bestsellers">
+      {items.some(p=>p.available&&p.featured)&&<section id="bestsellers">
         <h2>BESTSELLERS</h2>
         <div className="picks">
           {items.map((p,i)=>i).filter(i=>items[i].available!==false&&(items[i].featured??[0,3].includes(i))).map((i,rank)=><article key={i}>
@@ -92,11 +105,11 @@ function App(){
             {controls(i)}
           </article>)}
         </div>
-      </section>
+      </section>}
       <section id="menu">
         <h2>THE MENU</h2>
-        <p>{config.online?'Sample prices':'Offline sample menu'} · Photos for illustration</p><div className="cards">
-        {menu.map(([name,price,desc],i)=>items[i].available!==false&&<article key={name}>
+        <p>{config.online?'Menu prices in naira':'Prices may be out of date'} · Photos for illustration</p><div className="cards">
+        {menu.map(([name,price,desc],i)=>items[i].available!==false&&<article key={i}>
           <img src={items[i].image} alt={name} loading="lazy"/>
           <div className="copy"><h3>{name}</h3><small>{desc}</small></div>
           <strong>{money(price)}</strong>{controls(i)}

@@ -1,5 +1,5 @@
 import {api} from './store'
-import {useRef,useState} from 'react'
+import {useRef,useState,useEffect} from 'react'
 import {ArrowRight,ArrowDownRight,ChevronLeft,ChevronRight,Copy,X,Minus,Plus,Users} from 'lucide-react'
 import './catering.css'
 
@@ -46,6 +46,11 @@ export default function CateringPage(){
   const [draft,setDraft]=useState('')
   const [notice,setNotice]=useState('')
   const preview=useRef(null)
+  const signature=JSON.stringify(packages)
+  useEffect(()=>{
+    if(choice!==custom&&!packages.some(p=>p[0]===choice))choose(custom)
+    if(preview.current?.open){preview.current.close();setPayload(null)}
+  },[signature])
   const [payload,setPayload]=useState(null)
   const [sending,setSending]=useState(false)
   async function send(){
@@ -82,7 +87,7 @@ export default function CateringPage(){
     </section></div>
     <section id="packages">
       <h2>EVENT PACKAGES<span>.</span></h2>
-      <p>Sample menus with suggested guest counts. Adjust the numbers to suit your event.</p>
+      <p>Menus with suggested guest counts. Adjust the numbers to suit your event.</p>
       <div className="package-grid">{packages.map(([name,type,desc,count,image])=>
         <div key={name} className="package">
           <img src={'/'+image+'.jpg'} alt=""/>
