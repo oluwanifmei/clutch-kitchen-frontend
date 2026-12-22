@@ -1,7 +1,8 @@
 import {startPreview} from './Tracking'
 import {useEffect,useState} from 'react'
 import {Bike,Store,Landmark,ArrowRight,ArrowLeft,ShoppingBag} from 'lucide-react'
-import {line,money} from './MenuPage'
+import {api,config} from './store'
+import {line,money,items} from './MenuPage'
 import './checkout.css'
 
 const fees={'Zone A':800,'Zone B':1500,'Zone C':2200}
@@ -14,9 +15,29 @@ export default function Checkout({cart,total,edit}){
   useEffect(()=>setReview(null),[cart])
   const fee=delivery?fees[zone]:0
   const amount=fee===undefined?'—':money(total+fee)
-  function proceed(event){
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  async function proceed(event){
     event.preventDefault()
     const data=Object.fromEntries(new FormData(event.currentTarget))
+    if(config.test){
+      if(busy)return
+      setBusy(true)
+      try{
+        const selections=Object.entries(cart).map(([key,quantity])=>{
+          const [index,choice=0,...extras]=key.split(':')
+          const product=items[index]
+          return {id:product.id,choice:product.choices[choice],quantity,extras}
+        })
+        const result=await api('payments/initialize',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({...data,delivery,zone,items:selections,expected:total+fee})})
+        location.assign(result.url)
+      }catch{
+        setError('Unable to start test checkout. Check availability and prices, then try again.')
+        setBusy(false)
+      }
+      return
+    }
     setReview({...data,reference:'DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase()})
     setFailed(false)
     window.scrollTo(0,0)
@@ -52,7 +73,7 @@ export default function Checkout({cart,total,edit}){
           <div className="fields">
             <label>Full name<input required name="customer" autoComplete="name" pattern=".*\S.*" placeholder="Your name"/></label>
             <label>Phone number<input required name="phone" type="tel" autoComplete="tel" pattern="(?:0|\+234)\s*[789](?:\s*\d){9}" title="Enter a Nigerian mobile number, e.g. 08012345678" placeholder="0801 234 5678"/></label>
-            <label>Email (optional)<input type="email" name="email" autoComplete="email" placeholder="you@example.com"/></label>
+            <label>Email {config.test?"":"(optional)"}<input required={config.test} type="email" name="email" autoComplete="email" placeholder="you@example.com"/></label>
             <label>Order notes (optional)<input name="notes" placeholder="Any special requests?"/></label>
           </div>
         </div>
@@ -84,10 +105,12 @@ export default function Checkout({cart,total,edit}){
         <div className="bill">Subtotal<b>{money(total)}</b></div>
         <div className="bill">{delivery?'Delivery fee':'Pickup'}<b>{delivery?fee===undefined?'Select zone':money(fee):'Free'}</b></div>
         <div className="bill grand" aria-live="polite">Total<b>{amount}</b></div>
-        {!review&&<><div className="bank"><Landmark size={19}/> Manual bank transfer</div>
-        <button form="details" type="submit" className="cta">Review transfer <ArrowRight size={20}/></button></>}
+        {!review&&<><div className="bank"><Landmark size={19}/> {config.test?'Paystack test mode':'Manual bank transfer preview'}</div>
+        {error&&<p role="alert">{error}</p>}
+        <button form="details" disabled={busy} type="submit" className="cta">{busy?'Opening…':config.test?'Pay with Paystack (test)':'Review transfer'} <ArrowRight size={20}/></button></>}
       </aside>
     </section>
   </main>
 }
+
 

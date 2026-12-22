@@ -66,11 +66,11 @@ export default function MenuPage({add,showBag}){
     </section></div>
     <section className="selection">
       <div className="choices" aria-label="Categories" role="group">
-        {['All',...new Set(items.map(item=>item.category))].map(name=>
+        {['All',...new Set(items.filter(i=>i.available!==false).map(item=>item.category))].map(name=>
           <button key={name} aria-pressed={name===filter} onClick={()=>setFilter(name)}>{name}</button>)}
       </div>
       <div className="dishes">
-        {items.map((item,i)=>(filter==='All'||item.category===filter)&&
+        {items.map((item,i)=>item.available!==false&&(filter==='All'||item.category===filter)&&
           <article key={i}>
             <img src={item.image} alt={item.name}/>
             <div><small>{item.category}</small><h3>{item.name}</h3>

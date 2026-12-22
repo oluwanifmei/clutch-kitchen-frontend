@@ -1,3 +1,6 @@
+import {Architecture,About,PaymentResult} from './Pages'
+import {config,loadStore} from './store'
+import {packages} from './CateringPage'
 import Admin from './Admin'
 import CateringPage from './CateringPage'
 import Tracking from './Tracking'
@@ -10,12 +13,13 @@ import '@fontsource-variable/dm-sans'
 import './style.css'
 
 import MenuPage,{items,line,money} from './MenuPage'
-const menu=items.map(item=>[item.name,item.price,item.desc])
+const payment=new URLSearchParams(location.search).get('payment')
+const architecture=location.pathname==='/architecture'
 const isTrack=location.pathname.replace(/\/$/,'')==='/track'
 const isCheckout=location.pathname.replace(/\/$/,'')==='/checkout'
 const isMenu=location.pathname.replace(/\/$/,'')==='/menu'
 
-const links = <><a href="/#bestsellers">Bestsellers</a><a href="/menu">Our menu</a><a href="/catering">Catering</a><a href="/track">Track order</a></>
+const links = <><a href="/">Home</a><a href="/menu">Our menu</a><a href="/catering">Catering</a><a href="/track">Track order</a><a href="/#about">About & contact</a></>
 const logo = <a href="/" className="brand"><img src="/clutch-kitchen.png" width="668" height="166" alt="Clutch Kitchen"/></a>
 
 function Catering(){
@@ -31,6 +35,7 @@ function Catering(){
 }
 
 function App(){
+  const menu=items.map(item=>[item.name,item.price,item.desc])
   const [open,setOpen]=useState(false)
   const bag=useRef(null)
   const [cart,setCart]=useState(()=>{
@@ -59,7 +64,7 @@ function App(){
       <button className="toggle" aria-label="Navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
-    {/^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
+    {architecture?<Architecture/>:isTrack&&payment?<PaymentResult reference={payment}/>: /^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<main id="top">
       <section className="hero">
         <div>
           <div className="label">✦　CLUTCH KITCHEN SPECIALS</div><h1>BIG BITES.<br/><span>NO DULLING.</span></h1>
@@ -72,8 +77,8 @@ function App(){
       <section id="bestsellers">
         <h2>BESTSELLERS</h2>
         <div className="picks">
-          {[0,3].map((i,rank)=><article key={i}>
-            <img src={i===0?'/10.jpg':'/33.jpg'} alt=""/>
+          {items.map((p,i)=>i).filter(i=>items[i].available!==false&&(items[i].featured??[0,3].includes(i))).map((i,rank)=><article key={i}>
+            <img src={items[i].image} alt=""/>
             <div><b>★　0{rank+1}</b><h3>{menu[i][0]}</h3>{money(menu[i][1])}</div>
             {controls(i)}
           </article>)}
@@ -81,20 +86,21 @@ function App(){
       </section>
       <section id="menu">
         <h2>THE MENU</h2>
-        <p>Sample prices · Photos for illustration</p><div className="cards">
-        {menu.map(([name,price,desc],i)=><article key={name}>
-          <img src={'/'+[10,3,22,33][i]+'.jpg'} alt={name} loading="lazy"/>
+        <p>{config.online?'Sample prices':'Offline sample menu'} · Photos for illustration</p><div className="cards">
+        {menu.map(([name,price,desc],i)=>items[i].available!==false&&<article key={name}>
+          <img src={items[i].image} alt={name} loading="lazy"/>
           <div className="copy"><h3>{name}</h3><small>{desc}</small></div>
           <strong>{money(price)}</strong>{controls(i)}
         </article>)}</div>
       </section>
       <Catering/>
+      <About/>
     </main>}
     <footer>
       <div className="foot">
         <div>{logo}<p>Shawarma, toasties and small chops for one or a crowd.</p></div>
         <div><b>EXPLORE</b>{links}</div>
-        <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="/catering">Plan an event</a></div>
+        <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="/catering">Plan an event</a><a href="/architecture">Architecture</a></div>
       </div>
       <div className="base">© {new Date().getFullYear()} Clutch Kitchen<a href="#top">Back to top <ArrowUp size={16}/></a></div>
     </footer>
@@ -110,6 +116,15 @@ function App(){
     </dialog>
   </>
 }
-createRoot(document.getElementById('root')).render(location.pathname.replace(/\/$/,'')==='/admin'?<Admin/>:<App/>)
+const root=createRoot(document.getElementById('root'))
+async function start(){
+  if(!architecture && !location.pathname.startsWith('/admin')){
+    root.render(<div className="boot">Opening Clutch Kitchen…</div>)
+    await loadStore(items,packages)
+  }
+  root.render(location.pathname.replace(/\/$/,'')==='/admin'?<Admin/>:<App/>)
 
 
+
+}
+start()

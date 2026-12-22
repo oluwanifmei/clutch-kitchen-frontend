@@ -2,7 +2,7 @@ import {useRef,useState} from 'react'
 import {ArrowRight,ArrowDownRight,ChevronLeft,ChevronRight,Copy,X,Minus,Plus,Users} from 'lucide-react'
 import './catering.css'
 
-const packages=[
+export const packages=[
   ['The lunch break','Office lunches','Chicken shawarma, toasted egg sandwiches and a sweet finish of puff-puff.',10,22],
   ['The birthday spread','Birthday parties','A mix of chicken and double beef wraps with puff-puff to share.',25,3],
   ['The big gathering','Large celebrations','Shawarma, toasties and trays of puff-puff with portions tailored to your crowd.',50,33]
