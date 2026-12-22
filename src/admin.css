@@ -101,3 +101,76 @@
 .business form{margin:22px 0}.business a{text-decoration:underline}
 .admin .rail{overflow-y:auto}
 @media(max-width:850px){.admin .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.admin .tabs button{font-size:11px;padding:8px 1px}}
+.admin-login{background:linear-gradient(90deg,#003f40 12%,#003f40db 45%,#003f4040),url('/kitchen.jpg') center 52%/cover}
+.admin-login form{width:min(100%,440px);padding:clamp(22px,4vw,40px);border-top:5px solid #f9bc09;box-shadow:0 24px 64px #001a2266}
+.admin-login label,.admin-login input,.admin-login form{min-width:0}
+.admin-login input{background:white;padding:13px;border-color:#aecac4}
+.admin-login button{min-height:50px}
+.admin-login h2,.admin h1,.admin .box h2,.admin dialog h2{font:normal clamp(26px,2.1vw,34px)/1.12 Georgia,serif;letter-spacing:-.05em}
+.admin-login h2,.admin h1{font-size:clamp(37px,4.4vw,62px)}
+.admin-login h2 em{color:#006861}
+.admin{background:#faf8ef}
+.admin .rail{background:linear-gradient(165deg,#015959,#003637);color:#fffdf6}
+.admin .tabs button{color:#fffdf6}
+.admin .tabs button:is(:hover,[aria-pressed=true]){color:#003f40}
+.admin .rail .store{color:#ffcf49}
+.admin .ad-top small{letter-spacing:.19em;font-size:11px;color:#006461;font-weight:850}
+.admin .owner-controls>button{font-size:13px;min-height:42px}
+.ad-mode{margin:16px 0 22px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#49615d;font-weight:500;font-size:13px}
+.ad-mode b{background:#ffedb6;padding:6px 12px;border-radius:24px;color:#594306}
+.admin .box,.admin .metrics button{border-color:#e9e5d8;box-shadow:0 6px 22px #003f4007}
+.admin .metrics button:first-child{background:radial-gradient(circle at top right,#057672,#003f40 80%);border-color:#003f40}
+.admin .metrics button:first-child strong{color:#ffce46}
+.admin .metrics button:hover{border-color:#dbab16}
+.admin .metrics strong{overflow-wrap:anywhere;line-height:1.12}
+.admin .metrics span{font-weight:650}
+.admin .metrics svg:first-child{border-radius:50%}
+.admin .charts{align-items:stretch}
+.admin .bars{background:repeating-linear-gradient(to top,transparent 0 44px,#edf1ec 44px 45px)}
+.admin .bars>div{min-width:0;text-align:center}
+.admin .bars>div>div{border-radius:10px 10px 3px 3px}
+.admin .bars small{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.admin .rank img,.admin .record img{width:46px;height:46px;border-radius:13px}
+.admin .rank b{background:#f4f5ed;padding:6px 10px;border-radius:20px}
+.admin .ad-empty{font-size:15px;color:#526965;padding:20px;background:#faf9f3;border-radius:16px;max-width:none}
+.admin .tools input{flex:1}
+.admin .ad-line{flex-wrap:wrap}
+.admin dialog{background:#fffdf6;overflow-wrap:anywhere;border-top:5px solid #f9bc09}
+.admin dialog h2{padding-right:42px}
+.admin .record>div,.admin .record>b,.admin .business label,.admin .rank{min-width:0;overflow-wrap:anywhere}
+.admin :is(input,textarea,select):focus,.admin-login input:focus{outline:2px solid #007876;outline-offset:2px}
+@media(max-width:850px){
+.admin .rail{padding:14px 10px}
+.admin .rail img{width:135px}
+.admin .store{top:11px;padding:9px 3px;gap:4px}
+.admin .tabs{margin-top:12px}
+.admin .tabs button{min-height:54px}
+.admin .tabs button svg{width:17px;height:17px}
+.admin .ad-mode{margin:12px 0;font-size:12px}
+.admin .metrics,.admin .charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin .charts{grid-template-columns:minmax(0,1fr)}
+.admin .metrics button{grid-template-columns:minmax(0,1fr);padding:14px 12px}
+.admin .metrics span{min-height:34px}
+.admin .ad-top{gap:12px}
+.admin .owner-controls{gap:8px}
+.admin .owner-controls>button{padding:9px 12px}
+.admin .box h2,.admin dialog h2{font-size:24px}
+.admin .record{grid-template-columns:minmax(0,1fr) auto}
+.admin .record em{white-space:normal;text-align:center;max-width:118px}
+.admin .bars small{font-size:10px}
+.admin .ad-line{gap:8px}
+.admin .ad-line button{gap:4px;padding:9px}
+.admin dialog{padding:20px}
+.admin .tools{gap:6px}
+.admin input,.admin textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+.admin-login form,.admin .metrics button,.admin .box,.admin dialog[open]{animation:owner-rise .45s ease-out backwards}
+.admin .metrics button:nth-child(2){animation-delay:.05s}
+.admin .metrics button:nth-child(3){animation-delay:.1s}
+.admin .metrics button:nth-child(4){animation-delay:.15s}
+.admin .bars>div>div{animation:bar-rise .65s ease-out backwards;transform-origin:bottom;transition:height .35s ease}
+}
+@keyframes owner-rise{from{opacity:0;translate:0 12px}}
+@keyframes bar-rise{from{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){.admin button,.admin-login button{transition:none;transform:none}}

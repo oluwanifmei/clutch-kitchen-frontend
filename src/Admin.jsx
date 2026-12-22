@@ -13,8 +13,8 @@ const date=offset=>{
   d.setDate(d.getDate()+offset)
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})
 }
-const sum=list=>list.reduce((n,o)=>n+o.amount,0)
-const paid=o=>o.step>0&&o.step<5
+const sum=list=>list.reduce((n,o)=>n+Number(o.amount),0)
+const paid=o=>o.payment_status==='paid'
 
 function PasswordSettings({request}){
   const dialog=useRef(null)
@@ -63,6 +63,7 @@ export default function Admin(){
   const [token,setToken]=useState('')
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
+  const [stale,setStale]=useState(false)
   const request=(path,data,key=token)=>api('admin/'+path,{
     method:data?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
     body:data?JSON.stringify(data):undefined
@@ -82,8 +83,8 @@ export default function Admin(){
     if(!token)return
     let active=true
     const timer=setInterval(async()=>{
-      try{const fresh=await request('dashboard');if(active)setDB(fresh)}
-      catch(e){if(active&&e.message==='401')location.reload()}
+      try{const fresh=await request('dashboard');if(active){setDB(fresh);setStale(false)}}
+      catch(e){if(active&&e.message==='401')location.reload();else if(active)setStale(true)}
     },15000)
     return ()=>{active=false;clearInterval(timer)}
   },[token])
@@ -96,7 +97,7 @@ export default function Admin(){
   const [period,setPeriod]=useState(7)
   if(!db)return <main className="admin-login"><form onSubmit={login}>
     <a href="/"><img src="/clutch-kitchen.png" alt="Clutch Kitchen"/></a>
-    <small>OWNER ACCESS</small><h2>Kitchen sign in</h2>
+    <small>OWNER ACCESS</small><h2>Kitchen <em>sign in</em></h2>
     {location.search==='?changed=1'&&<div role="status">Password changed. Sign in with your new password.</div>}
     <label>Email<input required name="email" type="email" autoComplete="username"/></label>
     <label>Password<input required name="password" type="password" autoComplete="current-password"/></label>
@@ -105,7 +106,8 @@ export default function Admin(){
     <a href="/">← Return to storefront</a>
   </form></main>
   const {orders,products,catering}=db
-  const waiting=orders.filter(o=>!o.step)
+  const waiting=orders.filter(o=>!paid(o)&&o.step===0)
+  const activeOrders=orders.filter(o=>o.step<4)
   const revenue=orders.filter(paid)
   const sales=revenue.filter(o=>o.day<period)
   const days=Array.from({length:period},(_,i)=>period-i-1)
@@ -113,7 +115,7 @@ export default function Admin(){
   const counts=Object.create(null)
   sales.forEach(o=>o.lines.forEach(l=>counts[l.name]=(counts[l.name]||0)+l.quantity))
   const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1])
-  function go(i){setPage(i);setSearch('');setFilter('All');window.scrollTo(0,0)}
+  function go(i,scope='All'){setPage(i);setSearch('');setFilter(scope);window.scrollTo(0,0)}
   function open(type,row){setCurrent({type,row});dialog.current.showModal()}
   async function save(type,row){
     if(busy)return
@@ -135,25 +137,25 @@ export default function Admin(){
   const list=page===0?orders.slice(0,5):db[group]
   const matches=o=>[o.id,o.name,o.buyer,o.dish,o.category].join(' ').toLowerCase().includes(search.trim().toLowerCase())
   const label=o=>['products','packages'].includes(group)?o.available?'Available':'Hidden':group==='catering'?o.status:page===2?paid(o)?'Verified':o.step===5?'Cancelled':'Pending':stage(o)
-  const visible=list.filter(o=>matches(o)&&(filter==='All'||label(o)===filter))
+  const visible=list.filter(o=>matches(o)&&(filter==='All'||(filter==='Active'&&page===1?o.step<4:label(o)===filter)))
   return <div className="admin">
     <aside className="rail">
       <a href="/"><img src="/clutch-kitchen.png" alt="Clutch Kitchen"/></a>
       <div className="tabs">{tabs.map((name,i)=>{
         const Icon=icons[i]
-        return <button key={name} aria-pressed={page===i} onClick={()=>go(i)}><Icon size={19}/>{name}{i===1&&activePreviews>0&&<b>{activePreviews}</b>}{i===2&&!!waiting.length&&<b>{waiting.length}</b>}</button>
+        return <button key={name} aria-pressed={page===i} onClick={()=>go(i)}><Icon size={19}/>{name}{i===1&&activeOrders.length>0&&<b>{activeOrders.length}</b>}{i===2&&!!waiting.length&&<b>{waiting.length}</b>}</button>
       })}</div>
       <a href="/?owner=1" className="store"><Store size={17}/> View storefront <ArrowUpRight size={16}/></a>
     </aside>
     <main>
-      <div className="ad-top"><div><small>CLUTCH KITCHEN / ADMIN</small><h1>{tabs[page]}</h1></div><div className="owner-controls"><PasswordSettings request={request}/><button onClick={()=>location.replace('/admin')}>Sign out</button></div></div>
-      <div className="ad-note">Paystack test orders · Updates every 15 seconds · Menu changes affect the storefront.</div>
+      <div className="ad-top"><div><small>OWNER DASHBOARD</small><h1>{tabs[page]}</h1></div><div className="owner-controls"><PasswordSettings request={request}/><button onClick={()=>location.replace('/admin')}>Sign out</button></div></div>
+      <div className="ad-mode" role="status"><b>Paystack test mode</b>{stale?'Refresh failed. Showing previous data. Retrying in 15 seconds.':'Updates every 15 seconds. Menu edits are public.'}</div>
       {activePreviews>0&&page!==1&&<button className="preview-alert" onClick={()=>go(1)}>View demo orders ({activePreviews}) <ChevronRight size={16}/></button>}
       {page===1&&previews.length>0&&<PreviewInbox orders={previews}/>}
       {(page===0||page===5)&&<>
-        <div className="metrics">
-          {[[Wallet,'Verified payments',money(sum(revenue)),5],[ShoppingBag,'Active orders',orders.filter(o=>o.step<4).length,1],[Clock,'Awaiting verification',waiting.length,2],[CalendarDays,'New enquiries',catering.filter(o=>o.status==='New').length,4]].map(([Icon,title,value,to])=>
-            <button key={title} onClick={()=>{go(to);if(to===2)setFilter('Pending')}}><Icon/><span>{title}</span><strong>{value}</strong><ArrowUpRight size={16}/></button>)}
+        <div className="metrics" key={page}>
+          {[[Wallet,'Verified payments',money(sum(sales)),5],[ShoppingBag,'Active orders',activeOrders.length,1],[Clock,'Awaiting verification',waiting.length,2],[CalendarDays,'New enquiries',catering.filter(o=>o.status==='New').length,4]].map(([Icon,title,value,to])=>
+            <button key={title} onClick={()=>go(to,({1:'Active',2:'Pending',4:'New'})[to])}><Icon/><span>{title}{to===5&&(period===1?' today':' ('+period+' days)')}</span><strong>{value}</strong><ArrowUpRight size={16}/></button>)}
         </div>
         <div className="charts">
           <div className="box">
@@ -164,7 +166,8 @@ export default function Admin(){
             </div>)}</div>
           </div>
           <div className="box"><h2>Top dishes</h2><div className="ad-note">Units on verified orders · {period===1?'Today':period+' days'}</div>
-            {ranked.map(([name,n])=><div key={name} className="rank"><img src={products.find(i=>i.name===name)?.image||'/5.jpg'} alt=""/>{name}<b>{n}</b></div>)}
+            {!ranked.length&&<p className="ad-empty">Dishes appear here after a verified payment in this period.</p>}
+            {ranked.slice(0,page===0?4:ranked.length).map(([name,n])=><div key={name} className="rank"><img src={products.find(i=>i.name===name)?.image||'/5.jpg'} alt=""/>{name}<b>{n}</b></div>)}
           </div>
         </div>
       </>}
@@ -187,15 +190,15 @@ export default function Admin(){
         {page!==0&&<div className="tools">
           <input type="search" aria-label="Search" placeholder="Search records…" value={search} onChange={e=>setSearch(e.target.value)}/>
           <select aria-label="Filter" value={filter} onChange={e=>setFilter(e.target.value)}>
-            {[...new Set(['All',filter,...list.map(label)])].map(v=><option key={v}>{v}</option>)}</select>
+            {[...new Set(['All',...(page===1?['Active']:[]),filter,...list.map(label)])].map(v=><option key={v}>{v}</option>)}</select>
         </div>}
         {visible.map(o=><button key={o.id} className="record" onClick={()=>open(group,o)}>
           {group==='products'?<img src={o.image} alt=""/>:<b>{o.id}</b>}
           <div>{o.buyer||o.name}<small>{o.dish?date(-o.day)+' · '+(o.pickup?'Pickup':'Delivery'):o.category||o.description||o.name}</small></div>
           <em className={['Pending','Verify payment','New'].includes(label(o))?'amber':''}>{label(o)}</em>
-          <b>{['catering','packages'].includes(group)?o.guests+' guests':money(o.price??o.amount)}</b><ChevronRight size={16}/>
+          <b>{['catering','packages'].includes(group)?o.guests+' guests':money(Number(o.price??o.amount))}</b><ChevronRight size={16}/>
         </button>)}
-        {!visible.length&&<p>No records match this filter.</p>}
+        {!visible.length&&<p className="ad-empty">{search||filter!=='All'?'No matches. Try another search or filter.':'No records yet.'}</p>}
       </div>}
     </main>
     <dialog ref={dialog} onClose={()=>{setCurrent(null);setError('')}} aria-label="Manage record">
@@ -213,9 +216,9 @@ function Editor({type,row:o,save}){
     <p>{o.buyer} · {o.pickup?'Pickup':'Delivery'} · {stage(o)}</p>
     <div>{o.dish} · {o.phone}<br/>{o.address} {o.notes}</div>
     <p>{money(o.amount)} {o.pickup?'':'including delivery'}</p>
-    {!o.step?<p>Awaiting Paystack verification. Fulfilment starts after payment is confirmed.</p>:paid(o)&&<>
+    {!paid(o)&&o.step===0?<p>Awaiting Paystack verification. Fulfilment starts after payment is confirmed.</p>:paid(o)&&o.step!==5&&<>
       <p>Payment verified {o.verified}</p>
-      {o.step<4&&<button onClick={()=>save(type,{...o,step:o.step+1})}>Mark as {stage({...o,step:o.step+1})}</button>}
+      {o.step>0&&o.step<4&&<button onClick={()=>save(type,{...o,step:o.step+1})}>Mark as {stage({...o,step:o.step+1})}</button>}
     </>}
   </>
   if(type==='packages')return <>
@@ -227,7 +230,7 @@ function Editor({type,row:o,save}){
     }}>
       <label>Package name<input required name="name" defaultValue={o.name}/></label>
       <label>Menu description<textarea required name="description" defaultValue={o.description}/></label>
-      <label>Suggested guests<input type="number" min="1" required name="guests" defaultValue={o.guests}/></label>
+      <label>Minimum guests<input type="number" min="1" required name="guests" defaultValue={o.guests}/></label>
       <label className="check"><input name="available" type="checkbox" defaultChecked={o.available}/> Show on catering page</label>
       <button>Save package</button>
     </form>
