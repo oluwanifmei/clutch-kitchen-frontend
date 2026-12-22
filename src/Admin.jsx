@@ -1,5 +1,6 @@
 import {PreviewInbox,usePreviews} from './PreviewOrders'
-import {api,notifyStore} from './store'
+import {AccountForm,accountRequest,signOut,useAccount} from './Account'
+import {notifyStore} from './store'
 import {useState,useRef,useEffect} from 'react'
 import {LayoutDashboard, ShoppingBag, Landmark, Utensils, CalendarDays, ChartColumn, ArrowUpRight, X, Plus, ChevronRight, Wallet, Clock, Store, Package, Settings} from 'lucide-react'
 import {items,money} from './MenuPage'
@@ -60,34 +61,28 @@ export default function Admin(){
   const previews=usePreviews()
   const activePreviews=previews.filter(o=>o.stage<4).length
   const [db,setDB]=useState(null)
-  const [token,setToken]=useState('')
+  const [user,setUser]=useAccount()
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   const [stale,setStale]=useState(false)
-  const request=(path,data,key=token)=>api('admin/'+path,{
-    method:data?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-    body:data?JSON.stringify(data):undefined
-  })
-  async function login(e){
-    e.preventDefault()
-    setBusy(true)
-    try{
-      const result=await request('login',Object.fromEntries(new FormData(e.currentTarget)))
-      setDB(await request('dashboard',null,result.token))
-      setToken(result.token)
-      setError('')
-    }catch(e){setError(e.message==='401'?'Email or password incorrect.':e.message==='429'?'Too many attempts. Try again later.':'Sign-in unavailable. Check the API and administrator setup.')}
-    finally{setBusy(false)}
-  }
+  const request=(path,data)=>accountRequest('admin/'+path,data)
   useEffect(()=>{
-    if(!token)return
+    if(user?.role!=='admin'){setDB(null);setCurrent(null);return}
     let active=true
-    const timer=setInterval(async()=>{
-      try{const fresh=await request('dashboard');if(active){setDB(fresh);setStale(false)}}
-      catch(e){if(active&&e.message==='401')location.reload();else if(active)setStale(true)}
-    },15000)
+    async function refresh(){
+      try{
+        const fresh=await request('dashboard')
+        if(active){setDB(fresh);setStale(false)}
+      }catch(e){
+        if(!active)return
+        if(e.message==='401'){setDB(null);setUser(null)}
+        else setStale(true)
+      }
+    }
+    refresh()
+    const timer=setInterval(refresh,15000)
     return ()=>{active=false;clearInterval(timer)}
-  },[token])
+  },[user?.role,user?.email])
   const [notice,setNotice]=useState('')
   const [page,setPage]=useState(location.hash==='#orders'?1:0)
   const [filter,setFilter]=useState('All')
@@ -95,16 +90,12 @@ export default function Admin(){
   const [current,setCurrent]=useState(null)
   const dialog=useRef(null)
   const [period,setPeriod]=useState(7)
-  if(!db)return <main className="admin-login"><form onSubmit={login}>
-    <a href="/"><img src="/clutch-kitchen.png" alt="Clutch Kitchen"/></a>
-    <small>OWNER ACCESS</small><h2>Kitchen <em>sign in</em></h2>
-    {location.search==='?changed=1'&&<div role="status">Password changed. Sign in with your new password.</div>}
-    <label>Email<input required name="email" type="email" autoComplete="username"/></label>
-    <label>Password<input required name="password" type="password" autoComplete="current-password"/></label>
-    {error&&<div role="alert">{error}</div>}
-    <button disabled={busy}>{busy?'Signing in…':'Sign in'} <ArrowUpRight/></button>
-    <a href="/">← Return to storefront</a>
-  </form></main>
+  if(user===undefined)return <main className="boot">Checking account…</main>
+  if(!user)return <main className="admin-login"><div className="account-panel">
+    <AccountForm onLogin={setUser}/><a href="/">← Return to storefront</a>
+  </div></main>
+  if(user.role!=='admin')return <main className="boot">Customer account · <a href="/">Return to storefront →</a></main>
+  if(!db)return <main className="boot">{stale?'Dashboard unavailable. Retrying…':'Opening dashboard…'} <a href="/">Return to storefront</a></main>
   const {orders,products,catering}=db
   const waiting=orders.filter(o=>!paid(o)&&o.step===0)
   const activeOrders=orders.filter(o=>o.step<4)
@@ -145,10 +136,11 @@ export default function Admin(){
         const Icon=icons[i]
         return <button key={name} aria-pressed={page===i} onClick={()=>go(i)}><Icon size={19}/>{name}{i===1&&activeOrders.length>0&&<b>{activeOrders.length}</b>}{i===2&&!!waiting.length&&<b>{waiting.length}</b>}</button>
       })}</div>
-      <a href="/?owner=1" className="store"><Store size={17}/> View storefront <ArrowUpRight size={16}/></a>
+      <a href="/" className="store"><Store size={17}/> View storefront <ArrowUpRight size={16}/></a>
     </aside>
     <main>
-      <div className="ad-top"><div><small>OWNER DASHBOARD</small><h1>{tabs[page]}</h1></div><div className="owner-controls"><PasswordSettings request={request}/><button onClick={()=>location.replace('/admin')}>Sign out</button></div></div>
+      <div className="ad-top"><div><small>OWNER DASHBOARD</small><h1>{tabs[page]}</h1></div><div className="owner-controls"><PasswordSettings request={request}/><button onClick={()=>signOut().catch(()=>setError('Could not sign out. Please retry.'))}>Sign out</button></div></div>
+      {error&&error.startsWith('Could not sign out')&&<div role="alert">{error}</div>}
       <div className="ad-mode" role="status"><b>Paystack test mode</b>{stale?'Refresh failed. Showing previous data. Retrying in 15 seconds.':'Updates every 15 seconds. Menu edits are public.'}</div>
       {activePreviews>0&&page!==1&&<button className="preview-alert" onClick={()=>go(1)}>View demo orders ({activePreviews}) <ChevronRight size={16}/></button>}
       {page===1&&previews.length>0&&<PreviewInbox orders={previews}/>}

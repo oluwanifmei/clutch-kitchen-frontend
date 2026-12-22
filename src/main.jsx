@@ -1,3 +1,4 @@
+import {AccountMenu,useAccount} from './Account'
 import AboutPage from './AboutPage'
 import Home from './Home'
 import {Architecture,PaymentResult} from './Pages'
@@ -9,14 +10,13 @@ import Tracking from './Tracking'
 import Checkout from './Checkout'
 import {useState,useRef,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {LockKeyhole, ShoppingBag, ArrowDownRight, Plus, Minus, X, ArrowUp, Menu} from 'lucide-react'
+import {ShoppingBag, ArrowDownRight, Plus, Minus, X, ArrowUp, Menu} from 'lucide-react'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 
 import MenuPage,{items,line,money} from './MenuPage'
 const payment=new URLSearchParams(location.search).get('payment')
-const ownerEntry=location.pathname==='/'&&new URLSearchParams(location.search).get('owner')==='1'
 const architecture=location.pathname==='/architecture'
 const isTrack=location.pathname.replace(/\/$/,'')==='/track'
 const isCheckout=location.pathname.replace(/\/$/,'')==='/checkout'
@@ -26,6 +26,7 @@ const links = <><a href="/">Home</a><a href="/menu">Our menu</a><a href="/cateri
 const logo = <a href="/" className="brand"><img src="/clutch-kitchen.png" width="668" height="166" alt="Clutch Kitchen"/></a>
 
 function App(){
+  const [user,setUser]=useAccount()
 
   const [open,setOpen]=useState(false)
   const bag=useRef(null)
@@ -68,15 +69,15 @@ function App(){
     </div>
   }
   return <>
-    {ownerEntry&&<div className="owner-entry"><section><b>Clutch Kitchen</b><a href="/admin"><LockKeyhole size={16}/>Owner sign in</a></section></div>}
     <header><nav>
       {logo}
       <div className={'links '+(open?'expanded':'')} onClick={()=>setOpen(false)}>{links}</div>
       <button className="toggle" aria-label="Navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
+      <AccountMenu user={user} setUser={setUser}/>
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
     {!config.online&&!architecture&&<div className="sync-note" role="status">Store updates unavailable. Retrying automatically.</div>}
-    {/^\/about\/?$/.test(location.pathname)?<AboutPage/>:architecture?<Architecture/>:isTrack&&payment?<PaymentResult reference={payment}/>: /^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<Home controls={controls}/> }
+    {/^\/about\/?$/.test(location.pathname)?<AboutPage/>:architecture?<Architecture/>:isTrack&&payment?<PaymentResult reference={payment}/>: /^\/catering\/?$/.test(location.pathname)?<CateringPage/>:isTrack?<Tracking/>:isCheckout?<Checkout user={user} cart={cart} total={total} edit={()=>bag.current.showModal()}/>:isMenu?<MenuPage add={change} showBag={()=>bag.current.showModal()}/>:<Home controls={controls}/> }
     <footer>
       <div className="foot">
         <div>{logo}<p>Shawarma, Indomie, spaghetti, toasties and small chops for one or a crowd.</p></div>

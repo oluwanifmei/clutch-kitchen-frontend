@@ -7,7 +7,7 @@ import './checkout.css'
 
 const fees={'Zone A':800,'Zone B':1500,'Zone C':2200}
 
-export default function Checkout({cart,total,edit}){
+export default function Checkout({cart,total,edit,user}){
   const [delivery,setDelivery]=useState(true)
   const [zone,setZone]=useState('')
   const [review,setReview]=useState(null)
@@ -72,9 +72,9 @@ export default function Checkout({cart,total,edit}){
         <div className="panel">
           <h3>Your <em>details</em></h3>
           <div className="fields">
-            <label>Full name<input required name="customer" autoComplete="name" pattern=".*\S.*" placeholder="Your name"/></label>
+            <label>Full name<input required name="customer" defaultValue={user?.role==="customer"?user.name:""} autoComplete="name" pattern=".*\S.*" placeholder="Your name"/></label>
             <label>Phone number<input required name="phone" type="tel" autoComplete="tel" pattern="(?:0|\+234)\s*[789](?:\s*\d){9}" title="Enter a Nigerian mobile number, e.g. 08012345678" placeholder="0801 234 5678"/></label>
-            <label>Email {config.test?"":"(optional)"}<input required={config.test} type="email" name="email" autoComplete="email" placeholder="you@example.com"/></label>
+            <label>Email {config.test?"":"(optional)"}<input required={config.test} type="email" name="email" defaultValue={user?.role==="customer"?user.email:""} autoComplete="email" placeholder="you@example.com"/></label>
             <label>Order notes (optional)<input name="notes" placeholder="Any special requests?"/></label>
           </div>
         </div>
