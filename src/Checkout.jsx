@@ -31,6 +31,7 @@ export default function Checkout({cart,total,edit}){
         })
         const result=await api('payments/initialize',{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({...data,delivery,zone,items:selections,expected:total+fee})})
+        sessionStorage.setItem('ck-checkout:'+result.reference,JSON.stringify(cart))
         location.assign(result.url)
       }catch{
         setError('Unable to start test checkout. Check availability and prices, then try again.')

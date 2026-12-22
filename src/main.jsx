@@ -39,7 +39,14 @@ function App(){
   const [open,setOpen]=useState(false)
   const bag=useRef(null)
   const [cart,setCart]=useState(()=>{
-    try {return JSON.parse(sessionStorage.getItem('ck-bag'))||{}} catch {return {}}
+    try {
+      const saved=JSON.parse(sessionStorage.getItem('ck-bag'))||{}
+      return Object.fromEntries(Object.entries(saved).filter(([key,n])=>{
+        const [id,c=0,...extras]=key.split(':')
+        const p=items[id]
+        return p&&p.available!==false&&p.choices[c]&&extras.every(x=>Object.hasOwn(p.extras,x))&&Number.isInteger(n)&&n>0
+      }))
+    } catch {return {}}
   })
   const count=Object.values(cart).reduce((a,b)=>a+b,0)
   const total=Object.entries(cart).reduce((sum,[key,n])=>sum+line(key).price*n,0)

@@ -1,57 +1,87 @@
-import {useState,useRef} from 'react'
+import {api} from './store'
+import {useState,useRef,useEffect} from 'react'
 import {LayoutDashboard, ShoppingBag, Landmark, Utensils, CalendarDays, ChartColumn, ArrowUpRight, X, Plus, ChevronRight, Wallet, Clock, Store} from 'lucide-react'
 import {items,money} from './MenuPage'
 import './admin.css'
 
 const tabs=['Overview','Orders','Payments','Products','Catering','Analytics']
 const icons=[LayoutDashboard,ShoppingBag,Landmark,Utensils,CalendarDays,ChartColumn]
-const buyers=['Amaka O.','Tobi A.','Zainab K.','Chidi E.','Dami S.','Ada N.','Temi B.']
 const stage=o=>['Verify payment','Confirmed','Preparing',o.pickup?'Ready for pickup':'Out for delivery','Completed','Cancelled'][o.step]
 const date=offset=>{
   const d=new Date()
   d.setDate(d.getDate()+offset)
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})
 }
-function seed(){
-  const orders=Array.from({length:28},(_,i)=>{
-    const dish=items[(i*3+Math.floor(i/5))%4],qty=1+(i*7%5),pickup=i%3===1
-    return {id:'CK-'+(1084-i),buyer:buyers[i%7],dish:dish.name,qty,pickup,
-      amount:dish.price*qty+(pickup?0:800),day:Math.floor(i/4),step:[0,2,3,1,0,3][i]??4}
-  })
-  const catering=['Birthday spread','Team lunch','Custom celebration'].map((name,i)=>({
-    id:'EV-'+(201+i),buyer:buyers[i],name,guests:[25,15,60][i],date:date(8+i*6),
-    venue:['Ikeja','Yaba','Lekki'][i],status:'New',quote:'',notes:''}))
-  return {orders,catering,products:items.map((p,i)=>({...p,id:i+1,available:true}))}
-}
-const storage='ck-admin-sandbox-v1'
 const sum=list=>list.reduce((n,o)=>n+o.amount,0)
 const paid=o=>o.step>0&&o.step<5
 
 export default function Admin(){
-  const [db,setDB]=useState(()=>JSON.parse(sessionStorage.getItem(storage)||'null')||seed())
+  const [db,setDB]=useState(null)
+  const [token,setToken]=useState('')
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const request=(path,data,key=token)=>api('admin/'+path,{
+    method:data?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:data?JSON.stringify(data):undefined
+  })
+  async function login(e){
+    e.preventDefault()
+    setBusy(true)
+    try{
+      const result=await request('login',Object.fromEntries(new FormData(e.currentTarget)))
+      setDB(await request('dashboard',null,result.token))
+      setToken(result.token)
+      setError('')
+    }catch(e){setError(e.message==='401'?'Email or password incorrect.':e.message==='429'?'Too many attempts. Try again later.':'Sign-in unavailable. Check the API and administrator setup.')}
+    finally{setBusy(false)}
+  }
+  useEffect(()=>{
+    if(!token)return
+    let active=true
+    const timer=setInterval(async()=>{
+      try{const fresh=await request('dashboard');if(active)setDB(fresh)}
+      catch(e){if(active&&e.message==='401')location.reload()}
+    },15000)
+    return ()=>{active=false;clearInterval(timer)}
+  },[token])
   const [page,setPage]=useState(0)
   const [filter,setFilter]=useState('All')
   const [search,setSearch]=useState('')
   const [current,setCurrent]=useState(null)
   const dialog=useRef(null)
+  const [period,setPeriod]=useState(7)
+  if(!db)return <main className="admin-login"><form onSubmit={login}>
+    <a href="/"><img src="/clutch-kitchen.png" alt="Clutch Kitchen"/></a>
+    <small>OWNER ACCESS</small><h2>Kitchen sign in</h2>
+    <label>Email<input required name="email" type="email" autoComplete="username"/></label>
+    <label>Password<input required name="password" type="password" autoComplete="current-password"/></label>
+    {error&&<div role="alert">{error}</div>}
+    <button disabled={busy}>{busy?'Signing in…':'Sign in'} <ArrowUpRight/></button>
+    <a href="/">← Return to storefront</a>
+  </form></main>
   const {orders,products,catering}=db
   const waiting=orders.filter(o=>!o.step)
   const revenue=orders.filter(paid)
-  const [period,setPeriod]=useState(7)
   const sales=revenue.filter(o=>o.day<period)
   const days=Array.from({length:period},(_,i)=>period-i-1)
   const daily=days.map(day=>sum(sales.filter(o=>o.day===day)))
-  const counts={}
-  sales.forEach(o=>counts[o.dish]=(counts[o.dish]||0)+o.qty)
+  const counts=Object.create(null)
+  sales.forEach(o=>o.lines.forEach(l=>counts[l.name]=(counts[l.name]||0)+l.quantity))
   const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1])
   function go(i){setPage(i);setSearch('');setFilter('All');window.scrollTo(0,0)}
   function open(type,row){setCurrent({type,row});dialog.current.showModal()}
-  function save(type,row){
-    const list=db[type]
-    const next={...db,[type]:list.some(x=>x.id===row.id)?list.map(x=>x.id===row.id?row:x):[row,...list]}
-    sessionStorage.setItem(storage,JSON.stringify(next))
-    setDB(next)
-    dialog.current.close()
+  async function save(type,row){
+    if(busy)return
+    setBusy(true)
+    try{
+      await request(type,row)
+      setDB(await request('dashboard'))
+      dialog.current.close()
+      setError('')
+    }catch(e){
+      if(e.message==='401')location.reload()
+      setError('Could not save. Reopen this record and check the values.')
+    }finally{setBusy(false)}
   }
   const row=current?.row
   const group=page===3?'products':page===4?'catering':'orders'
@@ -69,8 +99,8 @@ export default function Admin(){
       <a href="/" className="store"><Store size={17}/> View storefront <ArrowUpRight size={16}/></a>
     </aside>
     <main>
-      <div className="ad-top"><div><small>CLUTCH KITCHEN / ADMIN</small><h1>{tabs[page]}</h1></div><b>Demo workspace</b></div>
-      <div className="ad-note">Sample data only. Changes stay in this tab and never affect live orders or the storefront.</div>
+      <div className="ad-top"><div><small>CLUTCH KITCHEN / ADMIN</small><h1>{tabs[page]}</h1></div><button onClick={()=>location.reload()}>Sign out</button></div>
+      <div className="ad-note">Paystack test orders · Updates every 15 seconds · Menu changes affect the storefront.</div>
       {(page===0||page===5)&&<>
         <div className="metrics">
           {[[Wallet,'Verified payments',money(sum(revenue)),5],[ShoppingBag,'Active orders',orders.filter(o=>o.step<4).length,1],[Clock,'Awaiting verification',waiting.length,2],[CalendarDays,'New enquiries',catering.filter(o=>o.status==='New').length,4]].map(([Icon,title,value,to])=>
@@ -85,14 +115,14 @@ export default function Admin(){
             </div>)}</div>
           </div>
           <div className="box"><h2>Top dishes</h2><div className="ad-note">Units on verified orders · {period===1?'Today':period+' days'}</div>
-            {ranked.map(([name,n])=><div key={name} className="rank"><img src={items.find(i=>i.name===name).image} alt=""/>{name}<b>{n}</b></div>)}
+            {ranked.map(([name,n])=><div key={name} className="rank"><img src={products.find(i=>i.name===name)?.image||'/5.jpg'} alt=""/>{name}<b>{n}</b></div>)}
           </div>
         </div>
       </>}
       {page!==5&&<div className="box">
-        <div className="ad-line"><h2>{['Recent orders','Order queue','Bank transfers','Menu catalogue','Event enquiries'][page]}</h2>
+        <div className="ad-line"><h2>{['Recent orders','Order queue','Test payments','Menu catalogue','Event enquiries'][page]}</h2>
           {page===0&&<button onClick={()=>go(1)}>All orders <ChevronRight size={16}/></button>}
-          {page===3&&<button onClick={()=>open('products',{id:Date.now(),available:true,image:'/10.jpg'})}><Plus size={16}/> Add product</button>}
+          {page===3&&<button onClick={()=>open('products',{id:null,available:true,image:'/10.jpg'})}><Plus size={16}/> Add product</button>}
         </div>
         {page!==0&&<div className="tools">
           <input type="search" aria-label="Search" placeholder="Search records…" value={search} onChange={e=>setSearch(e.target.value)}/>
@@ -108,29 +138,22 @@ export default function Admin(){
         {!visible.length&&<p>No records match this filter.</p>}
       </div>}
     </main>
-    <dialog ref={dialog} onClose={()=>setCurrent(null)} aria-label="Manage record">
+    <dialog ref={dialog} onClose={()=>{setCurrent(null);setError('')}} aria-label="Manage record">
       <button className="float-right" aria-label="Close" onClick={()=>dialog.current.close()}><X/></button>
-      {current&&<Editor key={row.id} type={current.type} row={row} save={save}/>}
+      {error&&<div role="alert">{error}</div>}{current&&<Editor key={row.id} type={current.type} row={row} save={save}/>}
     </dialog>
   </div>
 }
 
 function Editor({type,row:o,save}){
-  const [checked,setChecked]=useState(false)
+
   const [status,setStatus]=useState(o.status)
   if(type==='orders')return <>
     <h2>{o.id}</h2>
     <p>{o.buyer} · {o.pickup?'Pickup':'Delivery'} · {stage(o)}</p>
-    <div>{o.qty} × {o.dish}</div>
-    <p>{money(o.amount)} {o.pickup?'':'including ₦800 delivery'}</p>
-    {!o.step?<div className="verify">
-      <b>Simulated bank transfer</b>
-      <p>Match the credit amount and reference against the sample bank entry below before confirming.</p>
-      <div>Credit · {money(o.amount)} · {o.id}</div>
-      <label><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/> Amount and reference match</label>
-      <button disabled={!checked} onClick={()=>save(type,{...o,step:1,verified:new Date().toLocaleString()})}>Confirm demo payment</button>
-      <button className="plain" onClick={()=>save(type,{...o,step:5})}>Cancel unpaid order</button>
-    </div>:paid(o)&&<>
+    <div>{o.dish} · {o.phone}<br/>{o.address} {o.notes}</div>
+    <p>{money(o.amount)} {o.pickup?'':'including delivery'}</p>
+    {!o.step?<p>Awaiting Paystack verification. Fulfilment starts after payment is confirmed.</p>:paid(o)&&<>
       <p>Payment verified {o.verified}</p>
       {o.step<4&&<button onClick={()=>save(type,{...o,step:o.step+1})}>Mark as {stage({...o,step:o.step+1})}</button>}
     </>}
@@ -152,11 +175,11 @@ function Editor({type,row:o,save}){
         <label>Sample photo<select name="image" defaultValue={o.image}>{items.map(i=><option key={i.image} value={i.image}>{i.name}</option>)}</select></label>
         <label className="check"><input type="checkbox" name="available" defaultChecked={o.available}/> Available</label>
       </>:<>
-        <div>{o.buyer} · {o.name}</div><div>{o.date} · {o.venue} · {o.guests} guests</div>
-        <label>Quote (₦)<input name="quote" type="number" min="1" required={!['New','Declined'].includes(status)} defaultValue={o.quote}/></label>
+        <div>{o.buyer} · {o.name}</div><div>{o.date} · {o.venue} · {o.guests} guests · {o.phone}</div><div>{o.request}</div>
+        <label>Quote (₦)<input name="quote" type="number" min="1" required={!['New','Declined'].includes(status)} defaultValue={o.quote||''}/></label>
         <label>Request status<select name="status" value={status} onChange={e=>setStatus(e.target.value)}>
           {['New','Quoted','Accepted','Deposit paid','Completed','Declined'].map(v=><option key={v}>{v}</option>)}</select></label>
-        <label>Kitchen notes<textarea name="notes" defaultValue={o.notes}/></label>
+        <label>Kitchen notes<textarea name="notes" defaultValue={o.notes||''}/></label>
         <small>Saving updates this preview only. No message is sent.</small>
       </>}
       <button>Save changes</button>

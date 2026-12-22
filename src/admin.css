@@ -82,3 +82,12 @@
 .ad-top b{font-size:10px}
 .tools select{max-width:46%}
 }
+.admin-login{min-height:100dvh;display:grid;place-items:center;background:linear-gradient(120deg,#003f40 15%,#003f40bb),url('/5.jpg') center/cover;padding:22px}
+.admin-login form{background:#fffdf5;border-radius:22px;width:min(420px,100%);padding:30px;gap:18px}
+.admin-login img{width:220px;padding:12px;background:#015959;border-radius:10px}
+.admin-login h2{font:800 32px 'DM Sans Variable',sans-serif}
+.admin-login small{letter-spacing:.16em;color:#015959;margin-bottom:-14px;font-size:11px}
+.admin-login button{background:#f9bc09;color:#003f40;justify-content:center;border:none}
+.admin-login [role=alert]{color:#873319}
+.admin .record{overflow-wrap:anywhere}
+@media(min-width:851px){.admin .record{grid-template-columns:minmax(96px,1fr) 2fr 140px 90px 16px}}

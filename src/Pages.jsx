@@ -23,7 +23,15 @@ export function PaymentResult({reference}){
   useEffect(()=>{
     let active=true
     async function check(){
-      try{const data=await api('orders/'+encodeURIComponent(reference));if(active)set(data)}
+      try{const data=await api('orders/'+encodeURIComponent(reference));if(active){
+        set(data)
+        const key='ck-checkout:'+reference
+        if(data.payment_status==='paid'&&sessionStorage.getItem(key)&&sessionStorage.getItem(key)===sessionStorage.getItem('ck-bag')){
+          sessionStorage.removeItem(key)
+          sessionStorage.removeItem('ck-bag')
+          location.reload()
+        }
+      }}
       catch{if(active)set(null)}
     }
     check()
@@ -32,8 +40,9 @@ export function PaymentResult({reference}){
   },[reference])
   return <main id="top" className="checkout"><section className="empty">
     <small>PAYSTACK TEST ORDER</small>
-    <h2>{order===null?'Status unavailable':order?.payment_status==='paid'?'Payment verified':'Awaiting verification'}</h2>
+    <h2>{order===null?'Status unavailable':order?.payment_status==='paid'?order.status.replaceAll('_',' ').toUpperCase():'Awaiting verification'}</h2>
     <div className="break-all">{reference}</div>
     {order&&<div>{money(order.total)} · {order.type} · {order.status.replaceAll('_',' ')}</div>}
+    <p role="status">{order?.payment_status==='paid'?'Payment verified.':'Payment has not yet been confirmed.'} This page refreshes automatically.</p>
     <a href="/menu">Return to menu</a></section></main>
 }

@@ -1,3 +1,4 @@
+import {api} from './store'
 import {useRef,useState} from 'react'
 import {ArrowRight,ArrowDownRight,ChevronLeft,ChevronRight,Copy,X,Minus,Plus,Users} from 'lucide-react'
 import './catering.css'
@@ -45,9 +46,21 @@ export default function CateringPage(){
   const [draft,setDraft]=useState('')
   const [notice,setNotice]=useState('')
   const preview=useRef(null)
+  const [payload,setPayload]=useState(null)
+  const [sending,setSending]=useState(false)
+  async function send(){
+    setSending(true)
+    try{
+      const result=await api('catering-requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      setNotice('Request received · '+result.reference+'. The kitchen must confirm availability.')
+      setPayload(null)
+    }catch{setNotice('Submission unavailable. Check the details or copy the request.')}
+    finally{setSending(false)}
+  }
   function prepare(e){
     e.preventDefault()
     const data=new FormData(e.currentTarget)
+    setPayload(Object.fromEntries(data))
     const lines=Array.from(data).filter(([,value])=>value.trim()).map(([key,value])=>key+': '+value.trim())
     setDraft(['Hello Clutch Kitchen, could you confirm availability and send a catering quote?',...lines].join('\n'))
     setNotice('')
@@ -82,7 +95,7 @@ export default function CateringPage(){
     <div className="quote-wrap"><section id="quote">
       <div><div className="label">✦　YOUR EVENT</div><h2>LET’S PLAN<br/><span>YOUR SPREAD.</span></h2>
         <p>Share your guest count, date and venue so the kitchen can price your menu.</p>
-        <p>Preview only. You can copy your request to share separately. No booking is made here.</p>
+        <p>Review your request before sending it. A quote request does not reserve a date.</p>
       </div>
       <form onSubmit={prepare}>
         <label>Package<select name="Package" value={choice} onChange={e=>choose(e.target.value)}>
@@ -105,8 +118,8 @@ export default function CateringPage(){
         <button aria-label="Edit request" className="float-right" onClick={()=>preview.current.close()}><X/></button>
         <h3>Quote request</h3>
         <p className="whitespace-pre-wrap break-words">{draft}</p>
-        <small>Draft only. Nothing has been sent or booked.</small>
-        <button className="cta" onClick={copy}><Copy size={18}/> Copy request</button>
+        <small>Sending shares your contact and event details with the kitchen.</small>
+        {payload&&<button className="cta" disabled={sending} onClick={send}>Send request</button>}<button onClick={copy}><Copy size={18}/> Copy request</button>
         <div role="status">{notice}</div>
       </dialog>
     </section></div>

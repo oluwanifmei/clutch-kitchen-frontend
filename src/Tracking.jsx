@@ -26,14 +26,15 @@ function FindOrder({missing}){
   function find(e){
     e.preventDefault()
     const ref=e.currentTarget.reference.value.trim().toUpperCase()
+    if(/^CK-[A-F0-9-]{36}$/.test(ref))return location.assign('/track?payment=CK-'+ref.slice(3).toLowerCase())
     if(lookup(ref))location.assign('/track?order='+ref)
     else setError(true)
   }
   return <section className="find-order panel">
     <h3>Find your order</h3>
-    <p>Enter the demo reference from a checkout in this tab.</p>
+    <p>Enter your CK order reference or a demo reference from this tab.</p>
     <form onSubmit={find}>
-      <label>Order reference<input required name="reference" placeholder="DEMO-XXXXXXXX" onChange={()=>setError(false)}/></label>
+      <label>Order reference<input required name="reference" placeholder="CK-…" onChange={()=>setError(false)}/></label>
       {error&&<small role="alert">No matching preview in this tab. Check the reference or start a new order.</small>}
       <button className="cta">Track order <ArrowRight size={18}/></button>
     </form>
@@ -97,7 +98,7 @@ export default function Tracking(){
   return <main className="checkout tracking" id="top">
     <div className="checkout-head"><section>
       <h1>TRACK <span>ORDER.</span></h1>
-      <div>Interactive preview only · No live order or payment has been processed.</div>
+      <div>Track your test order from payment to pickup or delivery.</div>
     </section></div>
     {order?<Status order={order}/>:<FindOrder missing={!!ref}/>}
   </main>
