@@ -4,7 +4,8 @@ export const api=(path,options={})=>fetch((import.meta.env.VITE_API_URL||'')+'/a
 })
 export const config={online:false,test:false}
 export async function loadStore(items,packages){
-  const [catalog,events,pay]=await Promise.allSettled([api('products'),api('catering-packages'),api('payments/config')])
+  const [catalog,events,pay,profile]=await Promise.allSettled([api('products'),api('catering-packages'),api('payments/config'),api('profile')])
+  config.profile=profile.value||{}
   if(catalog.value?.products){
     const rows=catalog.value.products
     // Preserve the original four bag indexes even if a dish becomes unavailable.

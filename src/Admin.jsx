@@ -1,11 +1,11 @@
 import {api} from './store'
 import {useState,useRef,useEffect} from 'react'
-import {LayoutDashboard, ShoppingBag, Landmark, Utensils, CalendarDays, ChartColumn, ArrowUpRight, X, Plus, ChevronRight, Wallet, Clock, Store} from 'lucide-react'
+import {LayoutDashboard, ShoppingBag, Landmark, Utensils, CalendarDays, ChartColumn, ArrowUpRight, X, Plus, ChevronRight, Wallet, Clock, Store, Package, Settings} from 'lucide-react'
 import {items,money} from './MenuPage'
 import './admin.css'
 
-const tabs=['Overview','Orders','Payments','Products','Catering','Analytics']
-const icons=[LayoutDashboard,ShoppingBag,Landmark,Utensils,CalendarDays,ChartColumn]
+const tabs=['Overview','Orders','Payments','Products','Catering','Analytics','Packages','Business info']
+const icons=[LayoutDashboard,ShoppingBag,Landmark,Utensils,CalendarDays,ChartColumn,Package,Settings]
 const stage=o=>['Verify payment','Confirmed','Preparing',o.pickup?'Ready for pickup':'Out for delivery','Completed','Cancelled'][o.step]
 const date=offset=>{
   const d=new Date()
@@ -84,6 +84,7 @@ export default function Admin(){
     },15000)
     return ()=>{active=false;clearInterval(timer)}
   },[token])
+  const [notice,setNotice]=useState('')
   const [page,setPage]=useState(0)
   const [filter,setFilter]=useState('All')
   const [search,setSearch]=useState('')
@@ -117,7 +118,8 @@ export default function Admin(){
     try{
       await request(type,row)
       setDB(await request('dashboard'))
-      dialog.current.close()
+      if(type==='profile')setNotice('Saved to the storefront.')
+      else dialog.current.close()
       setError('')
     }catch(e){
       if(e.message==='401')location.reload()
@@ -125,10 +127,10 @@ export default function Admin(){
     }finally{setBusy(false)}
   }
   const row=current?.row
-  const group=page===3?'products':page===4?'catering':'orders'
+  const group=page===6?'packages':page===3?'products':page===4?'catering':'orders'
   const list=page===0?orders.slice(0,5):db[group]
   const matches=o=>[o.id,o.name,o.buyer,o.dish,o.category].join(' ').toLowerCase().includes(search.trim().toLowerCase())
-  const label=o=>group==='products'?o.available?'Available':'Hidden':group==='catering'?o.status:page===2?paid(o)?'Verified':o.step===5?'Cancelled':'Pending':stage(o)
+  const label=o=>['products','packages'].includes(group)?o.available?'Available':'Hidden':group==='catering'?o.status:page===2?paid(o)?'Verified':o.step===5?'Cancelled':'Pending':stage(o)
   const visible=list.filter(o=>matches(o)&&(filter==='All'||label(o)===filter))
   return <div className="admin">
     <aside className="rail">
@@ -137,7 +139,7 @@ export default function Admin(){
         const Icon=icons[i]
         return <button key={name} aria-pressed={page===i} onClick={()=>go(i)}><Icon size={19}/>{name}{i===2&&!!waiting.length&&<b>{waiting.length}</b>}</button>
       })}</div>
-      <a href="/" className="store"><Store size={17}/> View storefront <ArrowUpRight size={16}/></a>
+      <a href="/?owner=1" className="store"><Store size={17}/> View storefront <ArrowUpRight size={16}/></a>
     </aside>
     <main>
       <div className="ad-top"><div><small>CLUTCH KITCHEN / ADMIN</small><h1>{tabs[page]}</h1></div><div className="owner-controls"><PasswordSettings request={request}/><button onClick={()=>location.replace('/admin')}>Sign out</button></div></div>
@@ -160,9 +162,20 @@ export default function Admin(){
           </div>
         </div>
       </>}
-      {page!==5&&<div className="box">
-        <div className="ad-line"><h2>{['Recent orders','Order queue','Test payments','Menu catalogue','Event enquiries'][page]}</h2>
+      {page===7&&<div className="box business"><h2>Public business information</h2>
+        <p>Saved details appear in About &amp; contact on the homepage. Leave a field blank to hide it.</p>
+        <form onSubmit={e=>{e.preventDefault();setError('');save('profile',Object.fromEntries(new FormData(e.currentTarget)))}}>
+          {Object.entries({story:'Kitchen story',location:'Pickup location',opening_hours:'Opening hours',service_areas:'Delivery areas',public_phone:'Public phone',public_whatsapp:'Public WhatsApp number'}).map(([k,title])=>
+            <label key={k}>{title}{k==='story'?<textarea maxLength={600} name={k} defaultValue={db.profile[k]}/>:<input maxLength={600} name={k} defaultValue={db.profile[k]} {...(k.startsWith('public')?{type:'tel',pattern:'[+]?[0-9]{10,15}',placeholder:'+234…',title:'10 to 15 digits, no spaces'}:{})}/>}</label>)}
+          <button disabled={busy}>Save public details</button>
+          <div role="status">{error||notice}</div>
+        </form>
+        <a href="/architecture">View architecture drawing →</a>
+      </div>}
+      {page!==5&&page!==7&&<div className="box">
+        <div className="ad-line"><h2>{['Recent orders','Order queue','Test payments','Menu catalogue','Event enquiries','','Catering packages'][page]}</h2>
           {page===0&&<button onClick={()=>go(1)}>All orders <ChevronRight size={16}/></button>}
+          {page===6&&<button onClick={()=>open('packages',{id:null,available:true,guests:10})}><Plus size={16}/> Add package</button>}
           {page===3&&<button onClick={()=>open('products',{id:null,available:true,image:'/10.jpg'})}><Plus size={16}/> Add product</button>}
         </div>
         {page!==0&&<div className="tools">
@@ -172,9 +185,9 @@ export default function Admin(){
         </div>}
         {visible.map(o=><button key={o.id} className="record" onClick={()=>open(group,o)}>
           {group==='products'?<img src={o.image} alt=""/>:<b>{o.id}</b>}
-          <div>{o.buyer||o.name}<small>{o.dish?date(-o.day)+' · '+(o.pickup?'Pickup':'Delivery'):o.category||o.name}</small></div>
+          <div>{o.buyer||o.name}<small>{o.dish?date(-o.day)+' · '+(o.pickup?'Pickup':'Delivery'):o.category||o.description||o.name}</small></div>
           <em className={['Pending','Verify payment','New'].includes(label(o))?'amber':''}>{label(o)}</em>
-          <b>{group==='catering'?o.guests+' guests':money(o.price??o.amount)}</b><ChevronRight size={16}/>
+          <b>{['catering','packages'].includes(group)?o.guests+' guests':money(o.price??o.amount)}</b><ChevronRight size={16}/>
         </button>)}
         {!visible.length&&<p>No records match this filter.</p>}
       </div>}
@@ -198,6 +211,20 @@ function Editor({type,row:o,save}){
       <p>Payment verified {o.verified}</p>
       {o.step<4&&<button onClick={()=>save(type,{...o,step:o.step+1})}>Mark as {stage({...o,step:o.step+1})}</button>}
     </>}
+  </>
+  if(type==='packages')return <>
+    <h2>{o.id?'Edit package':'Add package'}</h2>
+    <form onSubmit={e=>{
+      e.preventDefault()
+      const data=Object.fromEntries(new FormData(e.currentTarget))
+      save(type,{id:o.id,...data,guests:Number(data.guests),available:!!data.available})
+    }}>
+      <label>Package name<input required name="name" defaultValue={o.name}/></label>
+      <label>Menu description<textarea required name="description" defaultValue={o.description}/></label>
+      <label>Suggested guests<input type="number" min="1" required name="guests" defaultValue={o.guests}/></label>
+      <label className="check"><input name="available" type="checkbox" defaultChecked={o.available}/> Show on catering page</label>
+      <button>Save package</button>
+    </form>
   </>
   const product=type==='products'
   function submit(e){

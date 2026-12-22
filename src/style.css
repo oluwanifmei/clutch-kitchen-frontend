@@ -107,3 +107,16 @@ nav button{padding:9px;font-size:13px;gap:4px}
 .drawing img,.blueprint p{margin:auto}
 @media(max-width:1000px) and (min-width:761px){header .links{font-size:12px;gap:10px}header .brand{width:155px}}
 @media(max-width:760px){#about{grid-template-columns:1fr}}
+.owner-entry{background:#003f40;color:white}
+.owner-entry section,.owner-entry a,.contact-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.owner-entry section{justify-content:space-between;font-size:14px;padding:7px 0}
+.owner-entry a{border-radius:24px;padding:9px 15px;background:#f9bc09;color:#003f40;font-weight:800}
+.hero .cta{display:inline-flex}
+.hero-event{display:inline-block;margin:12px 0 0 16px;color:white;text-decoration:underline;text-underline-offset:5px}
+.contact-list>div{margin:12px 0}.contact-list dt{font-weight:800}.contact-list dd{font-weight:450}
+.contact-actions{margin:12px 0}.contact-actions a{text-decoration:underline}
+#about{overflow-wrap:anywhere}
+#privacy{width:min(89%,1220px);margin:24px auto 0;font-size:14px}
+#privacy summary{cursor:pointer}
+#privacy p{font-size:14px;max-width:740px}
+@media(max-width:760px){.hero-event{font-size:14px;margin-left:10px}.hero .cta{gap:6px;padding:12px 16px}}

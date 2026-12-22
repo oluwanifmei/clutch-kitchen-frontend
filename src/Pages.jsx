@@ -1,5 +1,5 @@
 import {useState,useEffect} from 'react'
-import {api} from './store'
+import {api,config} from './store'
 import {money} from './MenuPage'
 
 export function Architecture(){
@@ -11,11 +11,19 @@ export function Architecture(){
   </main>
 }
 export function About(){
+  const info=config.profile||{}
+  const whatsapp=info.public_whatsapp?.replace(/^\+/,'').replace(/^0/,'234')
   return <section id="about">
     <div><small>ABOUT CLUTCH KITCHEN</small><h2>FROM ONE BITE<br/>TO A FULL HOUSE<span>.</span></h2></div>
-    <div><p>We make shawarma, toasties and small chops for everyday meals and events. Choose your fillings, build a bag or plan a spread for your guests.</p>
-    <h3>Contact the kitchen</h3><p>Prepare an event enquiry with your date, venue and guest count. Direct contact details are pending.</p>
-    <a href="/catering#quote" className="cta">Prepare an enquiry →</a></div>
+    <div><p>{info.story||'We make shawarma, toasties and small chops for everyday meals and events. Choose your fillings, build a bag or plan a spread for your guests.'}</p>
+    <h3>Contact the kitchen</h3>
+    <dl className="contact-list">{[['Pickup location',info.location],['Opening hours',info.opening_hours],['Delivery areas',info.service_areas]].map(([label,value])=>value&&<div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <div className="contact-actions">
+      {info.public_phone&&<a href={'tel:'+info.public_phone}>{info.public_phone}</a>}
+      {whatsapp&&<a href={'https://wa.me/'+whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp ↗</a>}
+      {!whatsapp&&!info.public_phone&&<p>Planning a gathering? Send us your guest count and event date for a quote.</p>}
+    </div>
+    <a href="/catering#quote" className="cta">Request a quote →</a></div>
   </section>
 }
 export function PaymentResult({reference}){

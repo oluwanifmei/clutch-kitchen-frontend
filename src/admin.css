@@ -97,3 +97,7 @@
 .admin .owner-controls dialog{max-width:min(92vw,460px)}
 .admin .owner-controls input{font-size:16px}
 @media(max-width:700px){.admin .ad-top{align-items:flex-start;flex-direction:column}.owner-controls>button{padding:10px 14px;font-size:13px}}
+.business{max-width:760px}.business p{max-width:620px;font-size:16px}
+.business form{margin:22px 0}.business a{text-decoration:underline}
+.admin .rail{overflow-y:auto}
+@media(max-width:850px){.admin .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.admin .tabs button{font-size:11px;padding:8px 1px}}

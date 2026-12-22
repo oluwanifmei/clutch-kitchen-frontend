@@ -7,13 +7,14 @@ import Tracking from './Tracking'
 import Checkout from './Checkout'
 import {useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ShoppingBag, ArrowDownRight, Plus, Minus, X, ArrowUp, Menu} from 'lucide-react'
+import {LockKeyhole, ShoppingBag, ArrowDownRight, Plus, Minus, X, ArrowUp, Menu} from 'lucide-react'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 
 import MenuPage,{items,line,money} from './MenuPage'
 const payment=new URLSearchParams(location.search).get('payment')
+const ownerEntry=location.pathname==='/'&&new URLSearchParams(location.search).get('owner')==='1'
 const architecture=location.pathname==='/architecture'
 const isTrack=location.pathname.replace(/\/$/,'')==='/track'
 const isCheckout=location.pathname.replace(/\/$/,'')==='/checkout'
@@ -65,6 +66,7 @@ function App(){
     </div>
   }
   return <>
+    {ownerEntry&&<div className="owner-entry"><section><b>Clutch Kitchen</b><a href="/admin"><LockKeyhole size={16}/>Owner sign in</a></section></div>}
     <header><nav>
       {logo}
       <div className={'links '+(open?'expanded':'')} onClick={()=>setOpen(false)}>{links}</div>
@@ -76,7 +78,7 @@ function App(){
         <div>
           <div className="label">✦　CLUTCH KITCHEN SPECIALS</div><h1>BIG BITES.<br/><span>NO DULLING.</span></h1>
           <p>Loaded shawarma, golden toast and sweet little extras. What are you craving today?</p>
-          <a className="cta" href="/menu">View menu <ArrowDownRight/></a>
+          <a className="cta" href="/menu">Order now <ArrowDownRight/></a><a className="hero-event" href="/catering">Plan an event →</a>
         </div>
         <img className="feature" src="/5.jpg" alt="Two grilled shawarma wraps on a wooden board" fetchPriority="high"/>
       </section>
@@ -107,8 +109,9 @@ function App(){
       <div className="foot">
         <div>{logo}<p>Shawarma, toasties and small chops for one or a crowd.</p></div>
         <div><b>EXPLORE</b>{links}</div>
-        <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="/catering">Plan an event</a><a href="/architecture">Architecture</a></div>
+        <div><b>QUICK LINKS</b><button onClick={()=>bag.current.showModal()}>View bag ({count})</button><a href="/catering">Plan an event</a><a href="#privacy">Privacy</a></div>
       </div>
+      <details id="privacy"><summary>How we use your information</summary><p>We use your contact details, order and delivery information to fulfil orders and respond to enquiries. Your bag is stored in this browser tab. Test checkout sends your email and payment amount to Paystack. Please use sample data during testing.</p></details>
       <div className="base">© {new Date().getFullYear()} Clutch Kitchen<a href="#top">Back to top <ArrowUp size={16}/></a></div>
     </footer>
     <dialog ref={bag} aria-label="Your bag">
