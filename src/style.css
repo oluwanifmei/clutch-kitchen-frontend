@@ -9,28 +9,45 @@ nav{height:86px}
 .brand{font-size:clamp(18px,3vw,29px);letter-spacing:-.03em;gap:4px}
 button,.cta{border:2px solid #191919;background:#191919;color:white;border-radius:50px;padding:10px 19px;cursor:pointer;transition:.2s}
 button:hover,.cta:hover{background:#ffb800;color:#191919;transform:translateY(-3px)}
-.hero{padding:5vw 0}
-h1{font-size:min(10vw,137px);line-height:1.04;letter-spacing:-.035em}
-span{color:#f4511e}
-p{font-size:clamp(16px,1.5vw,20px);max-width:425px;margin:24px 0;line-height:1.5;font-weight:500}
-.cta{background:#f4511e;color:#191919;width:fit-content;padding:16px 26px;box-shadow:4px 5px #191919;font-weight:850}
-figure{width:46%;position:relative}
-figure:before{content:"";position:absolute;inset:4%;border-radius:50%;background:#ffb800;z-index:-1}
-.strip{background:#191919;color:#ffb800;white-space:nowrap;overflow:hidden;font-size:25px;padding:14px 0;letter-spacing:.05em}
-#menu{padding:60px 0}
-h2{font-size:clamp(40px,5vw,74px)}
-#menu p{margin-top:0}
-article{border-top:2px solid;padding:24px 0;flex-wrap:wrap}
-article>div:first-child{flex:1}
-h3{font-size:clamp(19px,2vw,30px);font-weight:800}
-small{font-size:15px;font-weight:500}
-article button,dialog button{padding:8px;background:#ffb800;color:#191919}
-dialog{margin:auto;background:#fff8f0;width:min(94%,510px);padding:24px;border:3px solid;border-radius:22px}
+header{position:sticky;top:0;z-index:5;background:#fff8f0}
+nav{height:76px}
+.hero{width:100%;position:relative;isolation:isolate;background:#090807;color:#fff8f0;padding:clamp(60px,6vw,108px) max(5.5%,(100% - 1220px)/2)}
+.feature{position:absolute;right:0;top:0;width:64%;height:100%;object-fit:cover;object-position:center 70%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 32%)}
+.label{font-size:12px;font-weight:850;letter-spacing:.16em;color:#ffb800;margin-bottom:24px}
+h1{font-size:min(9.4vw,132px);line-height:1.03;letter-spacing:-.025em}
+span{color:#ff602b}
+p{font-size:clamp(16px,1.4vw,19px);max-width:min(38vw,410px);margin:22px 0;line-height:1.5;font-weight:500}
+.cta{background:#ffb800;color:#191919;width:fit-content;padding:15px 27px;gap:22px;border:0;font-weight:850}
+.cta:hover{background:#fff8f0}
+.strip{background:#f4511e;color:#160e08;white-space:nowrap;overflow:hidden;font-size:22px;padding:13px 0;letter-spacing:.06em}
+#menu{padding:52px 0 90px;scroll-margin-top:76px}
+h2{font-size:clamp(40px,5vw,68px);line-height:1.1}
+#menu p{margin:8px 0 28px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+article{border-top:1px solid;padding:20px 0;flex-wrap:wrap}
+.cards article{border:1px solid #eadac7;background:#fff;overflow:hidden;border-radius:20px;padding:0 0 16px;box-shadow:0 7px 18px #4720000a}
+.cards img{width:100%;aspect-ratio:1.16;object-fit:cover;transition:filter .3s}
+.cards article:hover img{filter:saturate(1.25)}
+.copy{width:100%;padding:8px 16px;min-height:114px;align-self:flex-start}
+strong{margin-left:16px;font-size:20px}
+.cards article>div:last-child{margin-right:16px}
+h3{font-weight:850;letter-spacing:-.04em;font-size:21px;margin-bottom:6px}
+small{font-size:15px;font-weight:500;color:#594d45}
+article button,dialog button{padding:9px;border:none;background:#ffb800;color:#191919}
+article button:hover{background:#ff6930}
+dialog{margin:auto;background:#fff8f0;width:min(94%,510px);padding:24px;border-radius:22px}
+dialog article{margin-top:18px}
 dialog::backdrop{background:#191919aa}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}.copy{min-height:98px}}
 @media(max-width:760px){
-nav{height:72px}nav button{padding:9px 12px;font-size:14px}
-.hero{flex-direction:column;padding:42px 0 20px;text-align:center}
-h1{font-size:18vw}figure{width:min(78%,340px)}.cta{margin:auto}
-p{margin:18px auto}.strip{font-size:19px}
-#menu article>div:first-child{flex-basis:100%}
+nav{height:68px}nav button{padding:9px 12px;font-size:14px}
+.hero{padding:38px 6% 49vw}
+h1{font-size:17vw}
+.label{font-size:10px;margin-bottom:16px}
+.feature{width:100%;top:auto;bottom:0;height:67vw;mask-image:linear-gradient(transparent,#000 30%)}
+p{margin:16px 0;max-width:360px}
+.cta{padding:13px 22px}
+.strip{font-size:18px}
+#menu{padding-top:36px}
 }
+@media(max-width:600px){.cards{grid-template-columns:1fr}.cards img{aspect-ratio:1.7}.copy{min-height:auto}}

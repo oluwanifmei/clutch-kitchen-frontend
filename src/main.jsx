@@ -1,6 +1,6 @@
 import {useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ShoppingBag, ArrowDownRight, Flame, Plus, Minus, X} from 'lucide-react'
+import {ShoppingBag, ArrowDownRight, Plus, Minus, X} from 'lucide-react'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource-variable/dm-sans'
 import './style.css'
@@ -30,27 +30,28 @@ function App(){
   }
   return <>
     <header><nav>
-      <a href="#" className="brand"><Flame fill="#f4511e" size={34}/>CLUTCH KITCHEN</a>
+      <a href="#" className="brand"><img src="/wrap.svg" width="48" alt=""/>CLUTCH KITCHEN</a>
       <a href="#menu" className="hidden md:block hover:underline">Our menu</a>
       <button onClick={()=>bag.current.showModal()}><ShoppingBag size={19}/> Bag ({count})</button>
     </nav></header>
     <main>
       <section className="hero">
         <div>
-          <h1>BIG BITES.<br/><span>NO DULLING.</span></h1>
+          <div className="label">✦　CLUTCH KITCHEN SPECIALS</div><h1>BIG BITES.<br/><span>NO DULLING.</span></h1>
           <p>Loaded shawarma, golden toast and sweet little extras. What are you craving today?</p>
-          <a className="cta" href="#menu">Explore the menu <ArrowDownRight/></a>
+          <a className="cta" href="#menu">View menu <ArrowDownRight/></a>
         </div>
-        <figure><img src="/wrap.svg" alt="A smiling shawarma in orange sneakers"/></figure>
+        <img className="feature" src="/5.jpg" alt="Two grilled shawarma wraps on a wooden board" fetchPriority="high"/>
       </section>
       <div className="strip" aria-hidden="true">{'SHAWARMA　✦　TOAST　✦　SMALL CHOPS　✦　'.repeat(8)}</div>
       <section id="menu">
         <h2>THE MENU</h2>
-        <p>Preview menu · Sample prices</p>
+        <p>Sample prices · Photos for illustration</p><div className="cards">
         {menu.map(([name,price,desc],i)=><article key={name}>
-          <div><h3>{name}</h3><small>{desc}</small></div>
+          <img src={'/'+[10,3,22,33][i]+'.jpg'} alt={name} loading="lazy"/>
+          <div className="copy"><h3>{name}</h3><small>{desc}</small></div>
           <strong>{money(price)}</strong>{controls(i)}
-        </article>)}
+        </article>)}</div>
       </section>
     </main>
     <dialog ref={bag} aria-label="Your bag">
